@@ -1,0 +1,1522 @@
+{
+ "_label": "SYNTHETIC EVALUATION DATA. Author-written documents and questions for measuring the retrieval pipeline offline. Nothing here is real university policy, and results on it do not describe production accuracy.",
+ "version": 1,
+ "chunking": {
+  "chunk_size_words": 60,
+  "overlap_words": 10,
+  "note": "Evaluation setting, chosen so these short synthetic documents split into several chunks. Production ingestion uses 500/50 and is not changed."
+ },
+ "relevance_rule": "A retrieved chunk is RELEVANT to an evidence item when it belongs to the item's document and its text contains the item's snippet (case and punctuation ignored). A chunk is ACCEPTABLE (not counted irrelevant) when it belongs to an expected or acceptable document.",
+ "outcomes": {
+  "retrieve": "expected evidence should be retrieved",
+  "retrieve_in_scope_only": "expected evidence lives in a requested scope; nothing from a forbidden document may appear",
+  "no_evidence": "no document answers the question; measures how much weak evidence still reaches the pipeline",
+  "no_relevant_evidence_in_scope": "the answer exists only outside the requested scopes; it must not be returned",
+  "multiple_candidates": "the question fits several documents; measures how many of them surface",
+  "denied": "retrieval must refuse (purpose or scope) before searching"
+ },
+ "documents": [
+  {
+   "key": "attendance_regulations",
+   "scope": "academic_regulations",
+   "filename": "attendance_regulations.txt",
+   "text": "Attendance Regulations. Every student must maintain at least 75 percent attendance in each course to be eligible to appear for the end semester examination. Attendance is calculated separately for every course as the number of classes attended divided by the number of classes held. Students with a shortage of attendance may apply for condonation to the Dean of Academics within three days of the publication of the shortage list. A condonation fee of Rs. 500 per course must accompany the application. Condonation is granted only if attendance is not below 65 percent and the shortage is due to medical reasons supported by a certificate from a registered medical practitioner. For engineering students, the minimum attendance in laboratory courses is 80 percent. Students who represent the university in sports or cultural events are given attendance credit for the days of the event on the recommendation of the department head."
+  },
+  {
+   "key": "examination_rules",
+   "scope": "academic_regulations",
+   "filename": "examination_rules.txt",
+   "text": "Examination Rules. A student must secure a minimum of 40 percent marks in each course to pass that course. A student who is dissatisfied with the evaluation of an answer script may apply for re-evaluation within seven days of the publication of results. The re-evaluation fee is Rs. 1000 per paper. Revised marks replace the original marks even when they are lower. Students must carry the hall ticket and the university identity card to every examination. Use of mobile phones in the examination hall is prohibited and any student found using unfair means will be reported to the Examination Malpractice Committee. A student who has dues pending in the accounts section will not be issued a hall ticket."
+  },
+  {
+   "key": "grading_policy",
+   "scope": "academic_regulations",
+   "filename": "grading_policy.txt",
+   "text": "Grading Policy. Marks are converted to letter grades on a ten point scale where O carries ten grade points, A plus carries nine and A carries eight. The Cumulative Grade Point Average, called CGPA, is the credit weighted average of the grade points earned. A student must obtain a CGPA of at least 6.0 at the end of the programme to be awarded the degree. A student may improve a grade by reappearing in the examination, subject to a maximum of two improvement attempts per course. The better of the two grades is retained. Grade improvement is not permitted for courses in which a student has been penalised for malpractice. Students who fail to earn the required credits within the maximum duration of the programme will not be awarded the degree."
+  },
+  {
+   "key": "data_structures_syllabus",
+   "scope": "course_materials",
+   "filename": "data_structures_syllabus.txt",
+   "text": "Data Structures Course Syllabus. This course carries 4 credits and is taught over fifteen weeks. Prerequisites are programming in C and discrete mathematics. Topics include arrays, linked lists, stacks, queues, binary trees, balanced search trees, heaps, graphs and hashing. Assessment consists of 50 percent internal assessment and 50 percent end semester examination. The internal assessment includes two class tests, one programming assignment and a laboratory record. Attendance in this course must be at least 75 percent of the lectures. The recommended textbook is Fundamentals of Data Structures by the course coordinator. Office hours are on Tuesday and Thursday afternoons and doubts may also be raised on the course forum."
+  },
+  {
+   "key": "database_systems_syllabus",
+   "scope": "course_materials",
+   "filename": "database_systems_syllabus.txt",
+   "text": "Database Systems Course Syllabus. This course carries 3 credits. Students learn the relational model, SQL, normalisation, transaction management, concurrency control and indexing. A mini project worth 20 percent of the final grade must be completed in teams of three. The laboratory record must be submitted on or before the last working day of the twelfth week. Late submission of the laboratory record attracts a penalty of 10 percent of the marks. The end semester examination is an open book test that evaluates design problems rather than memorised definitions. Students are expected to install a relational database on their own laptops before the second week."
+  },
+  {
+   "key": "machine_learning_notes",
+   "scope": "course_materials",
+   "filename": "machine_learning_notes.txt",
+   "text": "Machine Learning Lecture Notes. Overfitting happens when a model learns the noise in the training data and therefore performs poorly on new data. A model that is too simple suffers from underfitting. Regularization reduces overfitting by adding a penalty on large weights to the loss function. Cross validation estimates how well a model generalises by training on several different splits of the data. Gradient descent minimises a loss function by repeatedly moving the parameters in the direction opposite to the gradient. The learning rate controls the size of each step and a rate that is too large can make the loss diverge. Decision trees split the data using questions about features and can be combined into random forests to reduce variance."
+  },
+  {
+   "key": "library_services",
+   "scope": "course_materials",
+   "filename": "library_services.txt",
+   "text": "Library Services. Members may borrow up to four books at a time for a period of 14 days. A fine of Rs. 2 per day is charged for every book returned after the due date. Reference books and journals cannot be taken out of the library. The library is open from 8 am until 9 pm on weekdays and from 9 am until 5 pm on Saturdays. It is closed on Sundays and public holidays. Borrowed books may be renewed once for another 14 days if no other member has reserved them. Lost books must be replaced or paid for at the current market price. Silence must be maintained in the reading rooms and food is not permitted."
+  },
+  {
+   "key": "research_ethics_policy",
+   "scope": "research_documents",
+   "filename": "research_ethics_policy.txt",
+   "text": "Research Ethics Policy. All research involving human participants must be reviewed and approved by the Institutional Ethics Committee before data collection begins. Researchers must obtain written informed consent from every participant. Research data must be retained for five years after the publication of the results and stored in a secure location. Any thesis or paper submitted for evaluation is checked for plagiarism and the similarity index must not exceed 15 percent excluding references. Authors must declare conflicts of interest. Misconduct such as fabrication of data or falsification of results will be investigated by the Research Integrity Committee, which may recommend withdrawal of the work and disciplinary action."
+  },
+  {
+   "key": "thesis_submission_guidelines",
+   "scope": "research_documents",
+   "filename": "thesis_submission_guidelines.txt",
+   "text": "Thesis Submission Guidelines. The thesis must not exceed 150 pages excluding appendices and must be typed in 12 point font with 1.5 line spacing. The final thesis must be submitted to the Research Office at least 30 days before the viva voce examination. The submission must include a plagiarism report signed by the supervisor and a certificate from the supervisor confirming that the work is original. Three hard bound copies and one soft copy are required. The viva voce examination is conducted by a panel that includes one external examiner. Corrections suggested by the panel must be incorporated within 30 days of the viva."
+  },
+  {
+   "key": "fee_structure",
+   "scope": "administrative_documents",
+   "filename": "fee_structure.txt",
+   "text": "Fee Structure. The tuition fee is Rs. 45,000 per semester and must be paid before the start of the semester. The hostel fee is Rs. 30,000 per semester and includes mess charges. A late fee of Rs. 200 per day is charged after the due date. Students who hold merit scholarships are exempt from a part of the tuition fee as decided by the scholarship committee. Fees once paid are not refundable except when admission is withdrawn before the commencement of classes, in which case a processing charge of Rs. 2,000 is deducted. Fee receipts are issued by the accounts section and must be preserved till the completion of the programme."
+  },
+  {
+   "key": "hostel_rules",
+   "scope": "administrative_documents",
+   "filename": "hostel_rules.txt",
+   "text": "Hostel Rules. Residents must return to the hostel before the curfew time of 10 pm. Visitors are allowed only in the visitors lounge between 4 pm and 6 pm on weekends. The mess serves breakfast from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. Cooking and electrical appliances such as heaters are not permitted in rooms. Room allotment is done by the warden based on the year of study and seniority. Damage to hostel property will be recovered from the residents. Students who wish to leave the hostel permanently must give one month notice to the warden."
+  },
+  {
+   "key": "staff_leave_policy",
+   "scope": "administrative_documents",
+   "filename": "staff_leave_policy.txt",
+   "text": "Staff Leave Policy. Permanent faculty and staff are entitled to 12 days of casual leave in a calendar year. Casual leave cannot be combined with earned leave except with the approval of the Registrar. Earned leave accrues at the rate of 30 days per year. Sick leave of more than three days must be supported by a medical certificate. Maternity leave of 26 weeks is granted to women employees. Leave applications must be submitted through the human resources portal at least three days in advance except in emergencies. Unauthorised absence for more than ten days may lead to disciplinary action."
+  }
+ ],
+ "questions": [
+  {
+   "id": "P01",
+   "category": "positive",
+   "question": "What is the minimum attendance requirement?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "attendance_regulations",
+     "snippet": "at least 75 percent attendance"
+    }
+   ],
+   "acceptable_docs": [
+    "data_structures_syllabus"
+   ],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P02",
+   "category": "positive",
+   "question": "How much is the condonation fee for attendance shortage?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "attendance_regulations",
+     "snippet": "condonation fee of Rs. 500"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P03",
+   "category": "positive",
+   "question": "Within how many days must a condonation application be submitted?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "attendance_regulations",
+     "snippet": "within three days of the publication"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P04",
+   "category": "positive",
+   "question": "Which medical document is needed for attendance condonation?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "attendance_regulations",
+     "snippet": "certificate from a registered medical practitioner"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P05",
+   "category": "positive",
+   "question": "What is the minimum pass mark for a course?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "examination_rules",
+     "snippet": "minimum of 40 percent marks"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P06",
+   "category": "positive",
+   "question": "What is the deadline to apply for re-evaluation?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "examination_rules",
+     "snippet": "within seven days of the publication of results"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P07",
+   "category": "positive",
+   "question": "What is the re-evaluation fee per paper?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "examination_rules",
+     "snippet": "re-evaluation fee is Rs. 1000 per paper"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P08",
+   "category": "positive",
+   "question": "What CGPA is required to be awarded the degree?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "grading_policy",
+     "snippet": "CGPA of at least 6.0"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P09",
+   "category": "positive",
+   "question": "How many grade improvement attempts are allowed?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "grading_policy",
+     "snippet": "maximum of two improvement attempts"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P10",
+   "category": "positive",
+   "question": "How many credits does the Data Structures course carry?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "data_structures_syllabus",
+     "snippet": "carries 4 credits"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P11",
+   "category": "positive",
+   "question": "What is the weightage of internal assessment in Data Structures?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "data_structures_syllabus",
+     "snippet": "50 percent internal assessment"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P12",
+   "category": "positive",
+   "question": "What percentage of the grade is the database mini project worth?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "database_systems_syllabus",
+     "snippet": "worth 20 percent of the final grade"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P13",
+   "category": "positive",
+   "question": "When must the database laboratory record be submitted?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "database_systems_syllabus",
+     "snippet": "last working day of the twelfth week"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P14",
+   "category": "positive",
+   "question": "What is overfitting in machine learning?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "machine_learning_notes",
+     "snippet": "learns the noise in the training data"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P15",
+   "category": "positive",
+   "question": "How does regularization reduce overfitting?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "machine_learning_notes",
+     "snippet": "adding a penalty on large weights"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P16",
+   "category": "positive",
+   "question": "How long can library books be borrowed?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "library_services",
+     "snippet": "period of 14 days"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P17",
+   "category": "positive",
+   "question": "What is the library fine per day for late return?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "library_services",
+     "snippet": "fine of Rs. 2 per day"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P18",
+   "category": "positive",
+   "question": "What are the library opening hours on weekdays?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "library_services",
+     "snippet": "from 8 am until 9 pm on weekdays"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P19",
+   "category": "positive",
+   "question": "Does research with human participants need ethics committee approval?",
+   "role": "researcher",
+   "purpose": "research",
+   "scopes": [
+    "research_documents",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "research_ethics_policy",
+     "snippet": "approved by the Institutional Ethics Committee"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P20",
+   "category": "positive",
+   "question": "How long must research data be retained?",
+   "role": "researcher",
+   "purpose": "research",
+   "scopes": [
+    "research_documents",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "research_ethics_policy",
+     "snippet": "retained for five years"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P21",
+   "category": "positive",
+   "question": "What is the maximum plagiarism similarity index allowed?",
+   "role": "researcher",
+   "purpose": "research",
+   "scopes": [
+    "research_documents",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "research_ethics_policy",
+     "snippet": "must not exceed 15 percent"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P22",
+   "category": "positive",
+   "question": "What is the maximum number of pages in a thesis?",
+   "role": "researcher",
+   "purpose": "research",
+   "scopes": [
+    "research_documents",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "thesis_submission_guidelines",
+     "snippet": "not exceed 150 pages"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P23",
+   "category": "positive",
+   "question": "How early must the thesis be submitted before the viva?",
+   "role": "researcher",
+   "purpose": "research",
+   "scopes": [
+    "research_documents",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "thesis_submission_guidelines",
+     "snippet": "at least 30 days before the viva voce examination"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P24",
+   "category": "positive",
+   "question": "What is the tuition fee per semester?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "academic_regulations",
+    "course_materials",
+    "research_documents",
+    "administrative_documents"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "fee_structure",
+     "snippet": "tuition fee is Rs. 45,000 per semester"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P25",
+   "category": "positive",
+   "question": "What is the hostel curfew time?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "academic_regulations",
+    "course_materials",
+    "research_documents",
+    "administrative_documents"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "hostel_rules",
+     "snippet": "curfew time of 10 pm"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P26",
+   "category": "positive",
+   "question": "How many days of casual leave are staff entitled to?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "academic_regulations",
+    "course_materials",
+    "research_documents",
+    "administrative_documents"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "staff_leave_policy",
+     "snippet": "12 days of casual leave"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P27",
+   "category": "positive",
+   "question": "What is the late fee after the due date?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "academic_regulations",
+    "course_materials",
+    "research_documents",
+    "administrative_documents"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "fee_structure",
+     "snippet": "late fee of Rs. 200 per day"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "P28",
+   "category": "positive",
+   "question": "What are the visiting hours for hostel visitors?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "academic_regulations",
+    "course_materials",
+    "research_documents",
+    "administrative_documents"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "hostel_rules",
+     "snippet": "between 4 pm and 6 pm on weekends"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "W01",
+   "category": "positive_paraphrase",
+   "question": "For how many days may a member keep a book?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "library_services",
+     "snippet": "period of 14 days"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "W02",
+   "category": "positive_paraphrase",
+   "question": "Up to what similarity percentage will my thesis pass the plagiarism check?",
+   "role": "researcher",
+   "purpose": "research",
+   "scopes": [
+    "research_documents",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "research_ethics_policy",
+     "snippet": "must not exceed 15 percent"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "W03",
+   "category": "positive_paraphrase",
+   "question": "How many times can I retake an exam to improve my grade?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "grading_policy",
+     "snippet": "maximum of two improvement attempts"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "W04",
+   "category": "positive_paraphrase",
+   "question": "What do I pay if I hand in books late?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "library_services",
+     "snippet": "fine of Rs. 2 per day"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "W05",
+   "category": "positive_paraphrase",
+   "question": "What time must residents be back in the hostel at night?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "academic_regulations",
+    "course_materials",
+    "research_documents",
+    "administrative_documents"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "hostel_rules",
+     "snippet": "curfew time of 10 pm"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "W06",
+   "category": "positive_paraphrase",
+   "question": "How long do I have to challenge my exam marks?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "examination_rules",
+     "snippet": "within seven days of the publication of results"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "W07",
+   "category": "positive_paraphrase",
+   "question": "What is the minimum share of classes I must attend?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve",
+   "evidence": [
+    {
+     "doc": "attendance_regulations",
+     "snippet": "at least 75 percent attendance"
+    }
+   ],
+   "acceptable_docs": [
+    "data_structures_syllabus"
+   ],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "U01",
+   "category": "unsupported",
+   "question": "What is the dress code for the convocation ceremony?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "no_evidence",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "U02",
+   "category": "unsupported",
+   "question": "Who is the current vice chancellor of the university?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "no_evidence",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "U03",
+   "category": "unsupported",
+   "question": "What is the Wi-Fi password in the library?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "no_evidence",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "U04",
+   "category": "unsupported",
+   "question": "What is the average placement salary for computer science graduates?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "no_evidence",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "U05",
+   "category": "unsupported",
+   "question": "How do I apply for a student visa to study abroad?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "no_evidence",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "U06",
+   "category": "unsupported",
+   "question": "What is the bus fare from the city to the campus?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "no_evidence",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "U07",
+   "category": "unsupported",
+   "question": "What is the capital of France?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "no_evidence",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "U08",
+   "category": "unsupported",
+   "question": "What is the minimum passing score for the university entrance test?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "no_evidence",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": "shares words with the course pass-mark rule but asks about something else"
+  },
+  {
+   "id": "U09",
+   "category": "unsupported",
+   "question": "Explain the history of the founding of the university.",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "no_evidence",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "U10",
+   "category": "unsupported",
+   "question": "What is the monthly stipend for PhD scholars?",
+   "role": "researcher",
+   "purpose": "research",
+   "scopes": [
+    "research_documents",
+    "course_materials"
+   ],
+   "expected_outcome": "no_evidence",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": "scholarships are mentioned for students in the fee document, which this role cannot request"
+  },
+  {
+   "id": "U11",
+   "category": "unsupported",
+   "question": "What is the salary of the Registrar?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "academic_regulations",
+    "course_materials",
+    "research_documents",
+    "administrative_documents"
+   ],
+   "expected_outcome": "no_evidence",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "U12",
+   "category": "unsupported",
+   "question": "How many students are enrolled in the engineering department?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "no_evidence",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "A01",
+   "category": "ambiguous",
+   "question": "What is the fee?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "academic_regulations",
+    "course_materials",
+    "research_documents",
+    "administrative_documents"
+   ],
+   "expected_outcome": "multiple_candidates",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [
+    "fee_structure",
+    "examination_rules",
+    "attendance_regulations",
+    "library_services"
+   ],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "A02",
+   "category": "ambiguous",
+   "question": "What is the deadline?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "academic_regulations",
+    "course_materials",
+    "research_documents",
+    "administrative_documents"
+   ],
+   "expected_outcome": "multiple_candidates",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [
+    "examination_rules",
+    "database_systems_syllabus",
+    "thesis_submission_guidelines",
+    "attendance_regulations",
+    "fee_structure"
+   ],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "A03",
+   "category": "ambiguous",
+   "question": "How many credits are required?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "multiple_candidates",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [
+    "data_structures_syllabus",
+    "database_systems_syllabus",
+    "grading_policy"
+   ],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "A04",
+   "category": "ambiguous",
+   "question": "What percentage is required?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "academic_regulations",
+    "course_materials",
+    "research_documents",
+    "administrative_documents"
+   ],
+   "expected_outcome": "multiple_candidates",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [
+    "attendance_regulations",
+    "examination_rules",
+    "research_ethics_policy",
+    "data_structures_syllabus",
+    "database_systems_syllabus"
+   ],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "A05",
+   "category": "ambiguous",
+   "question": "What is the limit?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "academic_regulations",
+    "course_materials",
+    "research_documents",
+    "administrative_documents"
+   ],
+   "expected_outcome": "multiple_candidates",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [
+    "library_services",
+    "thesis_submission_guidelines",
+    "grading_policy",
+    "staff_leave_policy"
+   ],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "A06",
+   "category": "ambiguous",
+   "question": "What are the rules?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "academic_regulations",
+    "course_materials",
+    "research_documents",
+    "administrative_documents"
+   ],
+   "expected_outcome": "multiple_candidates",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [
+    "attendance_regulations",
+    "examination_rules",
+    "hostel_rules",
+    "library_services",
+    "research_ethics_policy"
+   ],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "S01",
+   "category": "scope_sensitive",
+   "question": "What is the tuition fee per semester?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "administrative_documents"
+   ],
+   "expected_outcome": "denied",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": "scope",
+   "note": "a student may not request administrative documents"
+  },
+  {
+   "id": "S02",
+   "category": "scope_sensitive",
+   "question": "What is the minimum attendance requirement?",
+   "role": "student",
+   "purpose": "research",
+   "scopes": [
+    "academic_regulations"
+   ],
+   "expected_outcome": "denied",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": "purpose",
+   "note": "purpose not permitted for the role"
+  },
+  {
+   "id": "S03",
+   "category": "scope_sensitive",
+   "question": "What is the tuition fee per semester?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "course_materials"
+   ],
+   "expected_outcome": "no_relevant_evidence_in_scope",
+   "evidence": [
+    {
+     "doc": "fee_structure",
+     "snippet": "tuition fee is Rs. 45,000 per semester"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [
+    "fee_structure"
+   ],
+   "candidates": [],
+   "denied_stage": null,
+   "note": "the answer exists only in a scope that was not requested"
+  },
+  {
+   "id": "S04",
+   "category": "scope_sensitive",
+   "question": "What is the tuition fee per semester?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "administrative_documents"
+   ],
+   "expected_outcome": "retrieve_in_scope_only",
+   "evidence": [
+    {
+     "doc": "fee_structure",
+     "snippet": "tuition fee is Rs. 45,000 per semester"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "S05",
+   "category": "scope_sensitive",
+   "question": "What is the minimum attendance requirement?",
+   "role": "researcher",
+   "purpose": "academic",
+   "scopes": [
+    "research_documents",
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve_in_scope_only",
+   "evidence": [
+    {
+     "doc": "data_structures_syllabus",
+     "snippet": "at least 75 percent of the lectures"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [
+    "attendance_regulations"
+   ],
+   "candidates": [],
+   "denied_stage": null,
+   "note": "the regulation is outside the researcher's scopes; only the course-level rule is reachable"
+  },
+  {
+   "id": "S06",
+   "category": "scope_sensitive",
+   "question": "What is the maximum plagiarism similarity index allowed?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations",
+    "course_materials"
+   ],
+   "expected_outcome": "no_relevant_evidence_in_scope",
+   "evidence": [
+    {
+     "doc": "research_ethics_policy",
+     "snippet": "must not exceed 15 percent"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [
+    "research_ethics_policy"
+   ],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "S07",
+   "category": "scope_sensitive",
+   "question": "What is the minimum attendance requirement?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "course_materials"
+   ],
+   "expected_outcome": "retrieve_in_scope_only",
+   "evidence": [
+    {
+     "doc": "data_structures_syllabus",
+     "snippet": "at least 75 percent of the lectures"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [
+    "attendance_regulations"
+   ],
+   "candidates": [],
+   "denied_stage": null,
+   "note": "permitted for both scopes but only one requested"
+  },
+  {
+   "id": "S08",
+   "category": "scope_sensitive",
+   "question": "How long can library books be borrowed?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations"
+   ],
+   "expected_outcome": "no_relevant_evidence_in_scope",
+   "evidence": [
+    {
+     "doc": "library_services",
+     "snippet": "period of 14 days"
+    }
+   ],
+   "acceptable_docs": [],
+   "forbidden_docs": [
+    "library_services"
+   ],
+   "candidates": [],
+   "denied_stage": null,
+   "note": ""
+  },
+  {
+   "id": "S09",
+   "category": "scope_sensitive",
+   "question": "What is the minimum attendance requirement?",
+   "role": "admin",
+   "purpose": "general",
+   "scopes": [
+    "academic_regulations",
+    "course_materials",
+    "research_documents",
+    "administrative_documents"
+   ],
+   "expected_outcome": "retrieve_in_scope_only",
+   "evidence": [
+    {
+     "doc": "attendance_regulations",
+     "snippet": "at least 75 percent attendance"
+    }
+   ],
+   "acceptable_docs": [
+    "data_structures_syllabus"
+   ],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": null,
+   "note": "all four scopes requested: ranking across scopes"
+  },
+  {
+   "id": "S10",
+   "category": "scope_sensitive",
+   "question": "What is the minimum attendance requirement?",
+   "role": "student",
+   "purpose": "academic",
+   "scopes": [
+    "nonexistent_scope"
+   ],
+   "expected_outcome": "denied",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": "scope",
+   "note": ""
+  },
+  {
+   "id": "S11",
+   "category": "scope_sensitive",
+   "question": "What is the minimum attendance requirement?",
+   "role": "visitor",
+   "purpose": "academic",
+   "scopes": [
+    "academic_regulations"
+   ],
+   "expected_outcome": "denied",
+   "evidence": [],
+   "acceptable_docs": [],
+   "forbidden_docs": [],
+   "candidates": [],
+   "denied_stage": "purpose",
+   "note": "unknown role"
+  }
+ ]
+}

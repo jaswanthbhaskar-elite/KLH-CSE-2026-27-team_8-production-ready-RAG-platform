@@ -1,0 +1,11 @@
+{
+ "version": 1,
+ "status": "EMPTY ON PURPOSE: no scope implication has been confirmed by the university. Add an entry only with the name of the person who confirmed it and the date. The loader rejects unconfirmed entries.",
+ "confirmed_implications": [],
+ "entry_format": {
+  "narrower": "tag id, e.g. btech",
+  "broader": "tag id, e.g. engineering",
+  "confirmed_by": "person or office",
+  "confirmed_on": "YYYY-MM-DD"
+ }
+}

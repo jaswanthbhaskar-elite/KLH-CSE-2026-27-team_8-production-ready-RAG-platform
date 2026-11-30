@@ -20,7 +20,7 @@ import sqlite3
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, File, Form, Path, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Path, UploadFile
 from fastapi.responses import JSONResponse
 
 import database
@@ -35,7 +35,8 @@ from document_schemas import (
 )
 from governance.access_control import check_access
 from governance.audit import log_document_event
-from governance.identity import check_document_admin
+from auth.deps import AuthUser, current_user
+from governance.identity import DOCUMENT_ADMIN_ROLES
 from ingestion import config
 from ingestion.chunking import chunk_pages
 from ingestion.extraction import ExtractionError, extract_text
@@ -48,8 +49,8 @@ router = APIRouter(prefix="/documents", tags=["Documents"])
 PREVIEW_LENGTH = 200
 
 ERROR_RESPONSES = {
-    401: {"model": DocumentErrorResponse, "description": "Unknown user."},
-    403: {"model": DocumentErrorResponse, "description": "Known user, but not an admin."},
+    401: {"model": DocumentErrorResponse, "description": "Not signed in, or the session expired."},
+    403: {"model": DocumentErrorResponse, "description": "Signed in, but not an administrator (or CSRF check failed)."},
     404: {"model": DocumentErrorResponse, "description": "Document does not exist."},
     413: {"model": DocumentErrorResponse, "description": "File larger than the upload limit."},
     415: {"model": DocumentErrorResponse, "description": "File type not supported."},
@@ -57,9 +58,6 @@ ERROR_RESPONSES = {
     500: {"model": DocumentErrorResponse, "description": "Unexpected server or database error."},
 }
 
-USER_ID_QUERY = Query(
-    min_length=1, max_length=64, description="Development user ID. Only admin001 is allowed."
-)
 
 
 # ---------------------------------------------------------------------------
@@ -86,32 +84,23 @@ def _format_size(size_bytes: int) -> str:
     return f"{size_bytes} bytes"
 
 
-def _authorize_admin(action: str, trace_id: UUID, user_id: str, **audit_fields):
+def _authorize_admin(action: str, trace_id: UUID, user: AuthUser, **audit_fields):
     """
-    Check that the user is the admin.
+    Check the VERIFIED account's role. (Sign-in, approval status and CSRF were
+    already checked by the current_user dependency.)
 
     Returns (role, None) when allowed, or (None, error_response) after
     writing a "deny" audit event.
     """
-    auth = check_document_admin(user_id)
-    if auth["allowed"]:
-        return auth["role"], None
+    if user.role in DOCUMENT_ADMIN_ROLES:
+        return user.role, None
 
-    unknown_user = auth["stage"] == "identity"
-    http_status = 401 if unknown_user else 403
+    reason = f"Role '{user.role}' is not permitted to manage documents."
     log_document_event(
-        trace_id=trace_id,
-        action=action,
-        decision="deny",
-        stage=auth["stage"],
-        user_id=user_id,
-        role=auth["role"],
-        http_status=http_status,
-        reason=auth["reason"],
-        **audit_fields,
+        trace_id=trace_id, action=action, decision="deny", stage="role",
+        user_id=user.user_id, role=user.role, http_status=403, reason=reason, **audit_fields,
     )
-    error_code = "unknown_user" if unknown_user else "not_admin"
-    return None, _error(http_status, "refused", error_code, auth["reason"], trace_id)
+    return None, _error(403, "refused", "not_admin", reason, trace_id)
 
 
 def _storage_error(action: str, trace_id: UUID, user_id: str, role: str, error: Exception, **audit_fields):
@@ -161,7 +150,7 @@ def _to_metadata(row: dict) -> DocumentMetadata:
     status_code=201,
     summary="Upload a PDF or TXT document",
     description=(
-        "Admin only. Checks identity, role and knowledge scope, then validates the "
+        "Administrators only. Checks identity, role and knowledge scope, then validates the "
         "file type and size, extracts the text, splits it into chunks and stores "
         "everything in SQLite. The file itself is processed in memory and never "
         "written to disk. The uploaded filename is sanitized and never used as a path. "
@@ -171,15 +160,15 @@ def _to_metadata(row: dict) -> DocumentMetadata:
 )
 def upload_document(
     file: UploadFile = File(description="A .pdf or .txt file, at most 10 MB."),
-    user_id: str = Form(min_length=1, max_length=64, description="Development user ID (admin001)."),
     knowledge_scope: str = Form(
         min_length=1,
         max_length=64,
         description="The one knowledge scope this document belongs to, e.g. course_materials.",
     ),
+    user: AuthUser = Depends(current_user),
 ):
-    trace_id = uuid4()
-    user_id = user_id.strip()
+    trace_id = user.trace_id
+    user_id = user.user_id
     knowledge_scope = knowledge_scope.strip()
     filename = sanitize_filename(file.filename)  # safe to store and log
     base = {"user_id": user_id, "filename": filename, "knowledge_scope": knowledge_scope}
@@ -197,7 +186,7 @@ def upload_document(
 
     # 1. Identity and admin role
     role, denied = _authorize_admin(
-        "upload", trace_id, user_id, filename=filename, knowledge_scope=knowledge_scope
+        "upload", trace_id, user, filename=filename, knowledge_scope=knowledge_scope
     )
     if denied:
         return denied
@@ -289,14 +278,14 @@ def upload_document(
     "",
     response_model=DocumentListResponse,
     summary="List uploaded documents",
-    description="Admin only. Returns metadata for every stored document, newest first.",
+    description="Administrators only. Returns metadata for every stored document, newest first.",
     responses=ERROR_RESPONSES,
 )
-def list_documents(user_id: str = USER_ID_QUERY):
-    trace_id = uuid4()
-    user_id = user_id.strip()
+def list_documents(user: AuthUser = Depends(current_user)):
+    trace_id = user.trace_id
+    user_id = user.user_id
 
-    role, denied = _authorize_admin("list", trace_id, user_id)
+    role, denied = _authorize_admin("list", trace_id, user)
     if denied:
         return denied
 
@@ -326,20 +315,20 @@ def list_documents(user_id: str = USER_ID_QUERY):
     response_model=DocumentDetailResponse,
     summary="Get document metadata and chunk information",
     description=(
-        "Admin only. Returns the document's metadata and a list of its chunks "
+        "Administrators only. Returns the document's metadata and a list of its chunks "
         "(ID, index, page number, word count and a short text preview)."
     ),
     responses=ERROR_RESPONSES,
 )
 def get_document(
     document_id: UUID = Path(description="Document ID (UUID) returned by the upload."),
-    user_id: str = USER_ID_QUERY,
+    user: AuthUser = Depends(current_user),
 ):
-    trace_id = uuid4()
-    user_id = user_id.strip()
+    trace_id = user.trace_id
+    user_id = user.user_id
     doc_id = str(document_id)
 
-    role, denied = _authorize_admin("view", trace_id, user_id, document_id=doc_id)
+    role, denied = _authorize_admin("view", trace_id, user, document_id=doc_id)
     if denied:
         return denied
 
@@ -388,18 +377,18 @@ def get_document(
     "/{document_id}",
     response_model=DeleteResponse,
     summary="Delete a document and its chunks",
-    description="Admin only. Permanently removes the document and all of its chunks.",
+    description="Administrators only. Permanently removes the document and all of its chunks.",
     responses=ERROR_RESPONSES,
 )
 def delete_document(
     document_id: UUID = Path(description="Document ID (UUID) returned by the upload."),
-    user_id: str = USER_ID_QUERY,
+    user: AuthUser = Depends(current_user),
 ):
-    trace_id = uuid4()
-    user_id = user_id.strip()
+    trace_id = user.trace_id
+    user_id = user.user_id
     doc_id = str(document_id)
 
-    role, denied = _authorize_admin("delete", trace_id, user_id, document_id=doc_id)
+    role, denied = _authorize_admin("delete", trace_id, user, document_id=doc_id)
     if denied:
         return denied
 

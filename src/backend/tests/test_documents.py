@@ -10,7 +10,7 @@ import sqlite3
 from uuid import UUID, uuid4
 
 import pytest
-from fastapi.testclient import TestClient
+from auth_helpers import LegacyClient as TestClient
 
 import database
 import main
@@ -264,7 +264,7 @@ def test_binary_file_renamed_to_txt_is_rejected(client):
 
 def test_unknown_user_cannot_upload(client, isolated_database):
     response = upload_txt(client, user_id="hacker999")
-    assert_error(response, 401, "refused", "unknown_user")
+    assert_error(response, 401, "refused", "not_authenticated")
     assert count_rows(isolated_database, "documents") == 0
 
 
@@ -327,7 +327,7 @@ def test_missing_file_returns_structured_422(client):
     assert "file" in body["reason"]
 
 
-@pytest.mark.parametrize("missing", ["user_id", "knowledge_scope"])
+@pytest.mark.parametrize("missing", ["knowledge_scope"])
 def test_missing_form_fields_return_structured_422(client, missing):
     data = {"user_id": "admin001", "knowledge_scope": "course_materials"}
     del data[missing]
@@ -338,17 +338,13 @@ def test_missing_form_fields_return_structured_422(client, missing):
     assert missing in body["reason"]
 
 
-def test_overlong_user_id_is_rejected(client):
-    assert_error(upload_txt(client, user_id="u" * 65), 422, "rejected", "invalid_request")
-
-
 def test_validation_error_shapes_are_path_specific(client):
     # /query keeps its original shape ...
-    query = client.post("/query", json={"question": "hi"})
+    query = client.post("/query", json={"user_id": "student001", "question": "hi"})
     assert query.status_code == 422
-    assert set(query.json()) == {"status", "answer", "citations", "refusal_reason", "trace_id"}
+    assert set(query.json()) == {"status", "answer", "citations", "refusal_reason", "error_code", "model", "trace_id"}
     # ... while /documents uses the document error shape.
-    docs = client.get("/documents")
+    docs = client.get("/documents/not-a-uuid", params={"user_id": "admin001"})
     assert docs.status_code == 422
     assert set(docs.json()) == ERROR_KEYS
 
@@ -441,7 +437,7 @@ def test_list_returns_metadata_newest_first_without_chunk_text(client):
     assert newest["filename"] == "second.pdf"
     assert newest["file_type"] == "pdf"
     assert newest["knowledge_scope"] == "research_documents"
-    assert newest["uploaded_by"] == "admin001"
+    assert UUID(newest["uploaded_by"])
     assert newest["page_count"] == 1
     assert newest["status"] == "ready"
     assert newest["uploaded_at"]
@@ -511,10 +507,12 @@ def test_only_admin_can_view_details(client, user_id, http_status):
     assert "chunks" not in response.json()
 
 
-def test_missing_user_id_query_parameter_returns_422(client):
+def test_requests_without_a_session_return_401(client):
     document_id = upload_txt(client).json()["document_id"]
-    assert_error(client.get(f"/documents/{document_id}"), 422, "rejected", "invalid_request")
-    assert_error(client.delete(f"/documents/{document_id}"), 422, "rejected", "invalid_request")
+    client.cookies.clear()
+    assert_error(client.get("/documents"), 401, "refused", "not_authenticated")
+    assert_error(client.get(f"/documents/{document_id}"), 401, "refused", "not_authenticated")
+    assert_error(client.delete(f"/documents/{document_id}"), 401, "refused", "not_authenticated")
 
 
 # ---------------------------------------------------------------------------
@@ -609,7 +607,7 @@ def test_uploaded_data_is_really_stored_in_sqlite(client, isolated_database):
     assert document["original_filename"] == "stored.txt"
     assert document["file_type"] == "txt"
     assert document["knowledge_scope"] == "course_materials"
-    assert document["uploaded_by"] == "admin001"
+    assert UUID(document["uploaded_by"])
     assert document["uploaded_at"]
     assert document["page_count"] is None
     assert document["chunk_count"] == 1
@@ -724,7 +722,7 @@ def test_successful_upload_is_audited_without_content(client, audit_log):
     assert event["action"] == "upload"
     assert event["decision"] == "allow"
     assert event["stage"] == "complete"
-    assert event["user_id"] == "admin001"
+    assert UUID(event["user_id"])
     assert event["role"] == "admin"
     assert event["document_id"] == body["document_id"]
     assert event["filename"] == "notes.txt"
@@ -745,10 +743,9 @@ def test_successful_upload_is_audited_without_content(client, audit_log):
         (lambda c: upload(c, "broken.pdf", b"%PDF-1.4 junk"), 422, "reject", "extraction"),
         (lambda c: upload(c, "empty.txt", b""), 422, "reject", "extraction"),
         (lambda c: upload_txt(c, scope="made_up_scope"), 422, "reject", "scope"),
-        (lambda c: upload_txt(c, user_id="hacker999"), 401, "deny", "identity"),
         (lambda c: upload_txt(c, user_id="student001"), 403, "deny", "role"),
     ],
-    ids=["unsupported", "malformed-pdf", "empty", "bad-scope", "unknown-user", "student"],
+    ids=["unsupported", "malformed-pdf", "empty", "bad-scope", "student"],
 )
 def test_rejected_uploads_are_audited_with_reason(client, audit_log, make_request, http_status,
                                                   decision, stage):
@@ -775,7 +772,7 @@ def test_deletion_is_audited(client, audit_log):
     event = events[0]
     assert event["action"] == "delete"
     assert event["decision"] == "allow"
-    assert event["user_id"] == "admin001"
+    assert UUID(event["user_id"])
     assert event["role"] == "admin"
     assert event["document_id"] == uploaded["document_id"]
     assert event["filename"] == "gone.txt"

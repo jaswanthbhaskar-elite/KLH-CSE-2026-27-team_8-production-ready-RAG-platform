@@ -1,0 +1,60 @@
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: a cool graphite, not pure black, so borders and shadows can do real work */
+  --bg-app: #0f1214;
+  --bg-sidebar: #0b0e10;
+  --bg-panel: #14181b;
+  --bg-raised: #1a1f23;
+  --bg-input: #12161a;
+  --bg-hover: rgba(255, 255, 255, 0.045);
+  --bg-active: rgba(255, 255, 255, 0.075);
+  --scrim: rgba(4, 6, 7, 0.62);
+
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --text: #e8eaec;
+  --text-muted: #98a0a8;
+  --text-faint: #6b737b;
+
+  /* One accent, verdigris, kept for focus, primary actions and relevance meters */
+  --accent: #62c4b2;
+  --accent-strong: #84d9c9;
+  --accent-ink: #062018;
+  --accent-soft: rgba(98, 196, 178, 0.12);
+  --accent-line: rgba(98, 196, 178, 0.38);
+
+  --warn: #e6b062;
+  --warn-soft: rgba(230, 176, 98, 0.12);
+  --warn-line: rgba(230, 176, 98, 0.32);
+  --danger: #f0716b;
+  --danger-soft: rgba(240, 113, 107, 0.12);
+  --danger-line: rgba(240, 113, 107, 0.34);
+  --success: #74d29c;
+  --success-soft: rgba(116, 210, 156, 0.12);
+  --info: #7db1f7;
+  --info-soft: rgba(125, 177, 247, 0.12);
+
+  --radius-xs: 5px;
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --shadow-pop: 0 18px 48px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--border-strong);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -16px rgba(0, 0, 0, 0.8);
+
+  --font-ui: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --font-mono: 'Cascadia Code', 'JetBrains Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+
+  --sidebar-w: 272px;
+  --panel-w: 392px;
+  --topbar-h: 52px;
+  --read-w: 720px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+}

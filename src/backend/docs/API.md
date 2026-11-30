@@ -1,6 +1,6 @@
 # AI Knowledge Platform: API Reference
 
-**Version:** 1.2.0 | **Base URL (development):** `http://127.0.0.1:8000`
+**Version:** 1.3.0 | **Base URL (development):** `http://127.0.0.1:8000`
 **Interactive docs:** `/docs` (Swagger UI), `/redoc`, `/openapi.json`
 
 > **Prototype status.** User identity is a hardcoded development mapping.
@@ -60,8 +60,8 @@ An omitted `knowledge_scope` defaults to an empty list, which is **refused**.
 | Field | Type | Description |
 |---|---|---|
 | `status` | `answered` \| `refused` \| `needs_review` | Outcome |
-| `answer` | string or null | Generated answer (not implemented yet) |
-| `citations` | list | `{document_name, page_number, excerpt}` items (not implemented yet) |
+| `answer` | string or null | Generated answer (not implemented yet, always null) |
+| `citations` | list | Retrieved sources: `{document_id, filename, chunk_id, page_number, score, excerpt}`. Empty when no index exists or nothing matched. See `RETRIEVAL.md` |
 | `refusal_reason` | string or null | Why the request was refused or needs review |
 | `trace_id` | UUID | Unique per request. Matches the audit log |
 
@@ -70,7 +70,7 @@ An omitted `knowledge_scope` defaults to an empty list, which is **refused**.
 | `status` | Meaning |
 |---|---|
 | `refused` | Blocked by validation, identity, purpose or scope rules |
-| `needs_review` | Authorized, but retrieval is not implemented yet |
+| `needs_review` | Authorized. Sources may be attached in `citations`, but no answer is generated yet (no LLM) |
 | `answered` | Reserved for the future RAG pipeline |
 
 ### HTTP status codes
@@ -92,7 +92,10 @@ Request
   5. Scope (RBAC):
        at least one scope? ...... no      -> refused (stage: scope)
        every scope permitted? ... no      -> refused (stage: scope)
-  6. Retrieval (not implemented) ........ -> needs_review
+  6. Semantic retrieval (authorized scopes only, see RETRIEVAL.md)
+       sources found ............ -> needs_review + citations
+       no index built yet ....... -> needs_review (original message)
+       retrieval unavailable .... -> needs_review (generic message)
 Every step ends in exactly one audit log line carrying the trace_id.
 ```
 
@@ -184,6 +187,39 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/query -ContentType "ap
   "trace_id": "3f2b8c1e-5d4a-4e7b-9a61-0c2d8e4f7a10"
 }
 ```
+
+---
+
+### Example: authorized query with retrieved sources
+
+Status stays `needs_review` because answer generation is a later phase. `citations` lists
+the most relevant chunks from the **authorized scopes only**, best first (up to 5).
+
+```json
+{
+  "status": "needs_review",
+  "answer": null,
+  "citations": [
+    {
+      "document_id": "99e7e1c9-0994-488d-a5ea-a72c908c2506",
+      "filename": "handbook.pdf",
+      "chunk_id": "99e7e1c9-0994-488d-a5ea-a72c908c2506_chunk_0003",
+      "page_number": 2,
+      "score": 0.6231,
+      "excerpt": "Tuition fees must be paid before the semester registration deadline..."
+    }
+  ],
+  "refusal_reason": "Relevant sources were found, but answer generation is not implemented yet.",
+  "trace_id": "3f2b8c1e-5d4a-4e7b-9a61-0c2d8e4f7a10"
+}
+```
+
+| `refusal_reason` | When |
+|---|---|
+| `Relevant sources were found, but answer generation is not implemented yet.` | `citations` is not empty |
+| `Knowledge retrieval has not been configured yet.` | No index exists for the requested scopes (run `python -m retrieval.build_index`) |
+| `No relevant sources were found in the requested knowledge scopes.` | Indexes exist but returned nothing usable (for example the documents were deleted) |
+| `Semantic retrieval is temporarily unavailable.` | Model missing, index damaged or database error. Details are only in the audit log |
 
 ---
 
@@ -412,6 +448,9 @@ One JSON object per line. There are two event types.
 | `reason` | Refusal or decision reason |
 | `response_status` | `needs_review` or `refused` |
 | `question_length` | Length only. **The question text is never logged** |
+| `scopes_searched` | Scopes whose index was actually searched (empty if refused or no index) |
+| `retrieved_count`, `retrieved_chunk_ids` | How many chunks were returned and their IDs. **Chunk text is never logged** (null/empty if refused) |
+| `retrieval_ms` | Time spent in retrieval, in milliseconds |
 
 ### `document_event` (all `/documents` endpoints)
 
@@ -434,3 +473,37 @@ Search by trace ID in PowerShell:
 ```powershell
 Select-String -Path logs\audit.log -Pattern "PASTE-TRACE-ID-HERE"
 ```
+
+## Phase 4 additions
+
+Authentication is by session cookie `kp_session` (HttpOnly). Non-GET requests also need `X-CSRF-Token` (returned by login and `/auth/me`). A `user_id` in any request body is ignored.
+
+| Method and path | Who | Purpose |
+|---|---|---|
+| POST `/auth/register` | public | Create a pending Student/Researcher account |
+| POST `/auth/login` | public | Body `{email, password, portal?}` (`portal` is `admin` or `student` and only selects a clearer error). Students and researchers get a session. **Administrators get `{status: "mfa_required" \| "mfa_enrollment_required", challenge_token, expires_in}` and no cookie.** 401 bad credentials, 403 pending/rejected/suspended or `not_admin_account`, 429 locked out |
+| POST `/auth/mfa/verify` | challenge | `{challenge_token, method: "totp" \| "recovery_code", code}`; issues the session. 401 `invalid_mfa_code` (wrong or already used) or `mfa_challenge_invalid` (expired, used, unknown), 429 `too_many_attempts` (+`Retry-After`), 503 `mfa_unavailable` |
+| POST `/auth/mfa/enroll/start` | challenge | `{challenge_token, password}`; returns `{secret, otpauth_uri, qr_code (SVG data URI), account}`. Not active yet. 409 `mfa_already_enrolled` |
+| POST `/auth/mfa/enroll/confirm` | challenge | `{challenge_token, code}`; activates MFA, issues the session and returns the 10 `recovery_codes` **once**. 409 `enrollment_not_started` |
+| GET `/auth/mfa/status` | admin | `{enabled, recovery_codes_remaining}` |
+| POST `/auth/mfa/recovery-codes` | admin + CSRF | `{password, code}`; replaces all recovery codes and returns the new ones once |
+| GET `/auth/me` | signed in | Current account and CSRF token |
+| POST `/auth/logout` | signed in | Revoke the session |
+| GET `/admin/users` | admin | List accounts (optional status filter) |
+| POST `/admin/users/{id}/approve`, `/reject`, `/suspend`, `/reinstate` | admin | Change account status (reject and suspend take a reason) |
+| GET `/admin/index/status`, POST `/admin/index/rebuild` | admin | Search index status and rebuild |
+| GET `/admin/llm/status` | admin | Ollama and model availability |
+| POST `/query` | approved | Body `{question, purpose, knowledge_scope[]}`; returns `{status, answer, citations, refusal_reason, error_code, model, trace_id}` |
+
+`status` is `answered`, `needs_review` (e.g. no valid citation, or insufficient context) or `refused` (authorization or unsupported question). When generation fails (Ollama off, model missing, timeout, malformed reply) the response is `status: refused` with no answer and an `error_code` such as `ollama_unavailable`, `model_not_found`, `timeout` or `invalid_response`; never an answer. Missing or invalid sessions return 401 and wrong role 403.
+
+### Capacity limits on `/query`
+
+| HTTP | `status` / `error_code` | When | Notes |
+|---|---|---|---|
+| 429 | `refused` / `rate_limited` | The account sent more than `RAG_QUERY_RATE_LIMIT` queries in `RAG_QUERY_RATE_WINDOW` seconds | Counted per signed-in account. `Retry-After` gives the wait in seconds. Costs no generation |
+| 200 | `needs_review` / `context_budget_exceeded` | The question and the retrieved evidence cannot be fitted into `OLLAMA_NUM_CTX` with room for the answer | Ollama is not called. The retrieved sources are listed. Try a shorter question or raise `OLLAMA_NUM_CTX` |
+| 200 | `needs_review` / `context_overflow` | Ollama reported a longer prompt than was planned, so its answer was withheld | Raise `RAG_TOKEN_SAFETY_FACTOR` or `OLLAMA_NUM_CTX` |
+| 503 | `needs_review` / `generation_busy` | Retrieval worked, but all `RAG_MAX_CONCURRENT_GENERATIONS` (default 2) answer slots are in use | Refused immediately, never queued. The authorized sources are still listed. `Retry-After: 5` |
+
+Both use the normal `/query` body (`status`, `answer`, `citations`, `refusal_reason`, `error_code`, `model`, `trace_id`) and are audited (`stage: rate_limit` and `stage: capacity`). Authentication, role, purpose and scope checks still run first, so a refusal for those reasons is unchanged. `/health` does not use these slots.

@@ -5,7 +5,7 @@ import logging
 from uuid import UUID, uuid4
 
 import pytest
-from fastapi.testclient import TestClient
+from auth_helpers import LegacyClient as TestClient
 
 import main
 from governance.access_control import check_access
@@ -14,7 +14,7 @@ from governance.purpose_control import check_purpose
 
 client = TestClient(main.app)
 
-RESPONSE_KEYS = {"status", "answer", "citations", "refusal_reason", "trace_id"}
+RESPONSE_KEYS = {"status", "answer", "citations", "refusal_reason", "error_code", "model", "trace_id"}
 RETRIEVAL_MESSAGE = "Knowledge retrieval has not been configured yet."
 
 
@@ -150,20 +150,16 @@ def test_authorized_requests_reach_retrieval_stage(user_id, purpose, scope):
     assert body["citations"] == []
 
 
-def test_user_id_whitespace_is_stripped():
-    response = client.post("/query", json=make_payload(user_id="  student001  "))
-    assert response.status_code == 200
-    assert response.json()["status"] == "needs_review"
-
-
 # ---------------------------------------------------------------------------
 # Unauthorized (unknown) users
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("user_id", ["hacker999", "STUDENT001", "admin", "student002"])
-def test_unknown_users_are_refused(user_id):
+def test_unknown_users_are_not_authenticated(user_id):
+    """Names that are not signed in get no credentials from the test client, so the server says 401."""
     response = client.post("/query", json=make_payload(user_id=user_id))
-    assert_refused(response, "User identity is not recognized.")
+    body = assert_refused(response, "Sign in", status_code=401)
+    assert body["error_code"] == "not_authenticated"
 
 
 def test_identity_is_checked_before_scope():
@@ -171,7 +167,7 @@ def test_identity_is_checked_before_scope():
         "/query",
         json=make_payload(user_id="hacker999", knowledge_scope=["administrative_documents"]),
     )
-    assert_refused(response, "User identity is not recognized.")
+    assert_refused(response, "Sign in", status_code=401)
 
 
 # ---------------------------------------------------------------------------
@@ -277,8 +273,6 @@ INVALID_FIELD_CASES = [
     pytest.param({"question": "hi"}, "question", id="question-too-short"),
     pytest.param({"question": "x" * 1001}, "question", id="question-too-long"),
     pytest.param({"question": "     "}, "question", id="question-whitespace-only"),
-    pytest.param({"user_id": ""}, "user_id", id="empty-user-id"),
-    pytest.param({"user_id": "u" * 65}, "user_id", id="user-id-too-long"),
     pytest.param({"knowledge_scope": "course_materials"}, "knowledge_scope",
                  id="scope-is-a-string"),
     pytest.param({"knowledge_scope": ["a"] * 11}, "knowledge_scope", id="too-many-scopes"),
@@ -294,7 +288,7 @@ def test_invalid_input_returns_structured_422(overrides, field):
     assert field in body["refusal_reason"]
 
 
-@pytest.mark.parametrize("field", ["question", "user_id", "purpose"])
+@pytest.mark.parametrize("field", ["question", "purpose"])
 def test_missing_required_fields_return_422(field):
     payload = make_payload()
     del payload[field]
@@ -375,8 +369,8 @@ def test_audit_log_records_allowed_decision(audit_capture):
     assert len(events) == 1
     event = events[0]
     assert event["decision"] == "allow"
-    assert event["stage"] == "retrieval"
-    assert event["user_id"] == "student001"
+    assert event["stage"] == "generation"
+    assert UUID(event["user_id"])  # the verified account ID, not a name sent by the client
     assert event["role"] == "student"
     assert event["purpose"] == "academic"
     assert event["requested_scope"] == ["course_materials"]
@@ -389,8 +383,6 @@ def test_audit_log_records_allowed_decision(audit_capture):
 
 
 AUDIT_DENIAL_CASES = [
-    pytest.param(make_payload(user_id="hacker999"), "identity", None, "not recognized",
-                 id="identity"),
     pytest.param(make_payload(purpose="research"), "purpose", "student", "not permitted",
                  id="purpose"),
     pytest.param(make_payload(knowledge_scope=["research_documents"]), "scope", "student",
@@ -409,7 +401,7 @@ def test_audit_log_records_denials_with_reason(audit_capture, payload, stage, ro
     assert event["decision"] == "deny"
     assert event["stage"] == stage
     assert event["role"] == role
-    assert event["user_id"] == payload["user_id"]
+    assert UUID(event["user_id"])  # the verified account ID
     assert event["purpose"] == payload["purpose"]
     assert event["requested_scope"] == payload["knowledge_scope"]
     assert reason_text in event["reason"]

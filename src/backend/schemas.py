@@ -15,14 +15,15 @@ class HealthResponse(BaseModel):
 
 
 class QueryRequest(BaseModel):
-    user_id: str = Field(min_length=1, max_length=64)
+    # The account comes from the signed session cookie, never from the body.
+    # A "user_id" sent by a client is ignored.
     question: str = Field(min_length=3, max_length=1000)
     purpose: Literal["academic", "research", "general"]
     knowledge_scope: list[
         Annotated[str, Field(min_length=1, max_length=64)]
     ] | None = Field(default=None, max_length=10)
 
-    @field_validator("user_id", "question", mode="before")
+    @field_validator("question", mode="before")
     @classmethod
     def strip_text(cls, value):
         if isinstance(value, str):
@@ -35,4 +36,6 @@ class QueryResponse(BaseModel):
     answer: str | None = None
     citations: list = Field(default_factory=list)
     refusal_reason: str | None = None
+    error_code: str | None = None
+    model: str | None = None
     trace_id: UUID

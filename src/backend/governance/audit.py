@@ -5,7 +5,7 @@ Every request that reaches the platform produces exactly one audit event,
 written as a single JSON line. JSON lines are easy to read, search with
 PowerShell, and load into SQLite later.
 
-Two kinds of event are written:
+Three kinds of event are written (plus "auth_event", see log_auth_event):
 - "request_decision": one per POST /query (see log_decision)
 - "document_event":   one per /documents request (see log_document_event)
 
@@ -24,6 +24,7 @@ Environment variables (optional):
 import json
 import logging
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from logging.handlers import RotatingFileHandler
@@ -87,6 +88,33 @@ def _clean(value: Any, limit: int = MAX_VALUE_LENGTH) -> str | None:
     return text
 
 
+_SAFE_CODE = re.compile(r"^[A-Za-z0-9_.:\-]{0,60}$")
+
+
+def _clean_context(context: dict | None) -> dict | None:
+    """
+    Token-budget diagnostics (llm/budget.py): numbers, booleans, short labels and chunk ids only.
+    Anything else is dropped, so passage or question text can never reach the log through here.
+    """
+    if not context:
+        return None
+    clean: dict = {}
+    for key, value in context.items():
+        if str(key).startswith("grounding_") and isinstance(value, str) and not _SAFE_CODE.match(value):
+            continue  # grounding gate fields are codes only; anything else (free text, spaces) is dropped
+        if isinstance(value, (bool, int, float)) or value is None:
+            clean[str(key)[:40]] = value
+        elif isinstance(value, str):
+            clean[str(key)[:40]] = _clean(value, 40)
+        elif key == "passages" and isinstance(value, list):
+            clean["passages"] = [
+                {k: (v if isinstance(v, (bool, int, float)) or v is None else _clean(v, 60))
+                 for k, v in item.items() if isinstance(item, dict) and isinstance(k, str)}
+                for item in value[:MAX_SCOPE_ITEMS] if isinstance(item, dict)
+            ]
+    return clean
+
+
 def _write(event: dict) -> None:
     """Serialize one event as a single JSON line."""
     audit_logger.info(json.dumps(event, ensure_ascii=True))
@@ -104,9 +132,16 @@ def log_decision(
     reason: str | None = None,
     response_status: str | None = None,
     question_length: int | None = None,
+    scopes_searched: list[str] | None = None,
+    retrieved_chunk_ids: list[str] | None = None,
+    retrieval_ms: int | None = None,
+    context: dict | None = None,
 ) -> None:
     """
     Write one audit event for POST /query (or a validation/server error).
+
+    The optional retrieval fields record WHAT was searched and returned
+    (scope names and chunk IDs), never the question or any chunk text.
 
     decision: "allow", "deny", "invalid" (failed validation) or "error"
     stage:    where the decision was made: "validation", "identity",
@@ -128,6 +163,11 @@ def log_decision(
             "reason": _clean(reason, MAX_REASON_LENGTH),
             "response_status": response_status,
             "question_length": question_length,
+            "scopes_searched": [_clean(item) for item in (scopes_searched or [])[:MAX_SCOPE_ITEMS]],
+            "retrieved_count": None if retrieved_chunk_ids is None else len(retrieved_chunk_ids),
+            "retrieved_chunk_ids": [_clean(item) for item in (retrieved_chunk_ids or [])[:MAX_SCOPE_ITEMS]],
+            "retrieval_ms": retrieval_ms,
+            "context": _clean_context(context),
         }
     )
 
@@ -179,6 +219,46 @@ def log_document_event(
             "knowledge_scope": _clean(knowledge_scope),
             "page_count": page_count,
             "chunk_count": chunk_count,
+            "http_status": http_status,
+            "reason": _clean(reason, MAX_REASON_LENGTH),
+        }
+    )
+
+
+def log_auth_event(
+    *,
+    trace_id: UUID,
+    action: str,
+    decision: str,
+    user_id: str | None = None,
+    role: str | None = None,
+    target_user_id: str | None = None,
+    email_fingerprint: str | None = None,
+    http_status: int | None = None,
+    reason: str | None = None,
+) -> None:
+    """
+    Write one audit event for authentication and account administration.
+
+    action:   "register", "login", "logout", "session", "approve", "reject",
+              "suspend", "reinstate", "list_users", "index_rebuild", "index_status"
+    decision: "allow", "deny", "reject" (bad input) or "error"
+
+    user_id is the ACTING account. target_user_id is the account being changed.
+    Passwords, tokens and email addresses are never logged; failed logins carry a
+    short hash of the email so repeated attempts can still be correlated.
+    """
+    _write(
+        {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "event": "auth_event",
+            "trace_id": str(trace_id),
+            "action": action,
+            "decision": decision,
+            "user_id": _clean(user_id),
+            "role": _clean(role),
+            "target_user_id": _clean(target_user_id),
+            "email_fingerprint": _clean(email_fingerprint),
             "http_status": http_status,
             "reason": _clean(reason, MAX_REASON_LENGTH),
         }

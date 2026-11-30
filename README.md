@@ -193,27 +193,42 @@ http://127.0.0.1:8000/docs
 python -m pytest -v
 ```
 
-\## Security Note
+## Phase 4: Authentication, Admin Approval and Local LLM
 
+Real registration and login (Argon2id, JWT in an HttpOnly cookie, CSRF token), admin approval of new accounts, and grounded answer generation with a **local Ollama model**. Full guide, setup commands and checklist: `src/backend/docs/AUTH_AND_LLM.md`. Security limits: `src/backend/docs/SECURITY.md`.
 
+Quick start (Windows PowerShell):
 
-The current prototype uses placeholder user identities for role mapping. It is intended for academic development and testing, not production deployment. Real authentication and authorization infrastructure will be required before production use.
+```powershell
+cd src\backend
+pip install -r requirements.txt
+python -m auth.manage create-admin --email you@klh.edu.in --name "Your Name"
+uvicorn main:app --reload
+# second terminal
+cd src\frontend
+npm install
+npm run dev
+```
 
+Ollama must be installed and running separately (`ollama list` shows installed models; set `$env:OLLAMA_MODEL`). No model is downloaded automatically.
 
+### Administrator sign-in
 
-\## Documentation
+Students sign in at `/login`. Administrators sign in at `/login/admin` with their password and a 6-digit code from an authenticator app (TOTP, works with Google Authenticator). The first sign-in guides the administrator through set-up and shows 10 one-time recovery codes. If both phone and codes are lost: `python -m auth.manage reset-mfa --email <admin>`. See `src/backend/docs/SECURITY.md`.
 
+## Security Note
 
+Authentication is real but this is an academic project, not a certified production system. There is no email recovery, rate limiting is in memory, and the cookie is not Secure unless `AUTH_COOKIE_SECURE=1` behind HTTPS. See `src/backend/docs/SECURITY.md`.
 
-Additional technical documentation is available in:
+## Documentation
 
-
-
-\- `backend/docs/API.md`
-
-\- `backend/docs/DOCUMENT\_INGESTION.md`
-
-
+- `src/backend/docs/AUTH_AND_LLM.md`
+- `src/backend/docs/SECURITY.md`
+- `src/backend/docs/CONTEXT_BUDGET.md`
+- `src/backend/docs/API.md`
+- `src/backend/docs/RETRIEVAL.md`
+- `src/backend/docs/DOCUMENT_INGESTION.md`
+- `src/backend/docs/SECURITY_REVIEW.md`
 
 \## Repository
 

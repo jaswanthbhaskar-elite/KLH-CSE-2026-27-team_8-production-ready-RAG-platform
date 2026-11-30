@@ -4,3 +4,10 @@ pytest
 httpx
 python-multipart
 pypdf
+numpy
+faiss-cpu
+sentence-transformers
+argon2-cffi
+PyJWT
+cryptography
+segno

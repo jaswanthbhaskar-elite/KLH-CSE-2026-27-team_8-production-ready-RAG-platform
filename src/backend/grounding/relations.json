@@ -1,0 +1,756 @@
+{
+ "version": 1,
+ "status": "seed list drafted by Claude; REQUIRES domain-owner review before use in any later slice",
+ "relations": [
+  {
+   "id": "attendance_minimum",
+   "label": "minimum attendance",
+   "value_types": [
+    "percent"
+   ],
+   "heads": [
+    "attendance",
+    "attendance requirement",
+    "attendance percentage",
+    "required attendance",
+    "attendance criteria",
+    "attendance criterion"
+   ],
+   "bound": "min",
+   "units": null
+  },
+  {
+   "id": "attendance_absence_maximum",
+   "label": "maximum permitted absence",
+   "value_types": [
+    "percent"
+   ],
+   "heads": [
+    "absence",
+    "permitted absence",
+    "allowed absence"
+   ],
+   "bound": "max",
+   "units": null
+  },
+  {
+   "id": "attendance_condonation_limit",
+   "label": "attendance condonation limit",
+   "value_types": [
+    "percent"
+   ],
+   "heads": [
+    "condonation",
+    "condonation limit",
+    "condonation of shortage",
+    "shortage condonation"
+   ],
+   "bound": "min",
+   "units": null
+  },
+  {
+   "id": "pass_mark",
+   "label": "passing mark",
+   "value_types": [
+    "percent",
+    "number",
+    "ratio"
+   ],
+   "heads": [
+    "passing marks",
+    "pass marks",
+    "pass mark",
+    "passing score",
+    "pass score",
+    "passing percentage",
+    "pass percentage",
+    "marks required to pass",
+    "marks to pass",
+    "qualifying marks",
+    "marks needed to pass",
+    "score needed to pass",
+    "score required to pass"
+   ],
+   "bound": "min",
+   "units": [
+    "marks",
+    null
+   ]
+  },
+  {
+   "id": "cgpa_minimum",
+   "label": "minimum CGPA",
+   "value_types": [
+    "number"
+   ],
+   "heads": [
+    "cgpa",
+    "cgpa requirement",
+    "cumulative grade point average",
+    "cumulative gpa"
+   ],
+   "bound": "min",
+   "units": [
+    "cgpa",
+    "point",
+    null
+   ]
+  },
+  {
+   "id": "sgpa_minimum",
+   "label": "minimum SGPA",
+   "value_types": [
+    "number"
+   ],
+   "heads": [
+    "sgpa",
+    "semester grade point average",
+    "semester gpa"
+   ],
+   "bound": "min",
+   "units": [
+    "cgpa",
+    "point",
+    null
+   ]
+  },
+  {
+   "id": "credits_graduation",
+   "label": "credits required for graduation",
+   "value_types": [
+    "number"
+   ],
+   "heads": [
+    "total credits",
+    "credits required for graduation",
+    "credits for graduation",
+    "graduation credits",
+    "credits to graduate",
+    "credits required to graduate"
+   ],
+   "bound": "min",
+   "units": [
+    "credit",
+    null
+   ]
+  },
+  {
+   "id": "credits_per_semester",
+   "label": "credits per semester",
+   "value_types": [
+    "number"
+   ],
+   "heads": [
+    "credits per semester",
+    "credit load per semester",
+    "semester credit load",
+    "credits each semester"
+   ],
+   "bound": "explicit",
+   "units": [
+    "credit",
+    null
+   ]
+  },
+  {
+   "id": "fee_tuition",
+   "label": "tuition fee",
+   "value_types": [
+    "money"
+   ],
+   "heads": [
+    "tuition fee",
+    "tuition charges"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "fee_exam",
+   "label": "examination fee",
+   "value_types": [
+    "money"
+   ],
+   "heads": [
+    "examination fee",
+    "exam fee",
+    "exam charges",
+    "examination charges"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "fee_hostel",
+   "label": "hostel fee",
+   "value_types": [
+    "money"
+   ],
+   "heads": [
+    "hostel fee",
+    "hostel charges",
+    "hostel rent"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "fee_application",
+   "label": "application fee",
+   "value_types": [
+    "money"
+   ],
+   "heads": [
+    "application fee",
+    "application charges"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "fee_registration",
+   "label": "registration fee",
+   "value_types": [
+    "money"
+   ],
+   "heads": [
+    "registration fee",
+    "registration charges"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "fee_admission",
+   "label": "admission fee",
+   "value_types": [
+    "money"
+   ],
+   "heads": [
+    "admission fee",
+    "admission charges"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "fee_late",
+   "label": "late fee",
+   "value_types": [
+    "money"
+   ],
+   "heads": [
+    "late fee",
+    "late fine",
+    "late payment fee",
+    "late payment fine",
+    "fine for late payment"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "fee_library_fine",
+   "label": "library fine",
+   "value_types": [
+    "money"
+   ],
+   "heads": [
+    "library fine",
+    "overdue fine",
+    "overdue charges",
+    "fine per day"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "fee_revaluation",
+   "label": "revaluation fee",
+   "value_types": [
+    "money"
+   ],
+   "heads": [
+    "revaluation fee",
+    "re evaluation fee",
+    "recheck fee"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "fee_deadline",
+   "label": "fee payment deadline",
+   "value_types": [
+    "date"
+   ],
+   "heads": [
+    "fee payment deadline",
+    "last date for fee payment",
+    "last date to pay fee",
+    "fee deadline",
+    "fee due date",
+    "due date for fee payment"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "registration_deadline",
+   "label": "registration deadline",
+   "value_types": [
+    "date"
+   ],
+   "heads": [
+    "registration deadline",
+    "last date for registration",
+    "registration last date",
+    "last date to register"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "admission_deadline",
+   "label": "admission deadline",
+   "value_types": [
+    "date"
+   ],
+   "heads": [
+    "admission deadline",
+    "last date for admission",
+    "admission last date"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "application_deadline",
+   "label": "application deadline",
+   "value_types": [
+    "date"
+   ],
+   "heads": [
+    "application deadline",
+    "last date for application",
+    "last date to apply"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "exam_form_deadline",
+   "label": "examination form deadline",
+   "value_types": [
+    "date"
+   ],
+   "heads": [
+    "examination form deadline",
+    "exam form deadline",
+    "last date for examination form",
+    "last date for exam form"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "exam_date",
+   "label": "examination date",
+   "value_types": [
+    "date"
+   ],
+   "heads": [
+    "examination date",
+    "exam date",
+    "date of examination",
+    "examinations begin",
+    "examinations commence",
+    "exams begin",
+    "exams commence",
+    "exams start"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "semester_start_date",
+   "label": "semester start date",
+   "value_types": [
+    "date"
+   ],
+   "heads": [
+    "semester start date",
+    "semester begins",
+    "semester commences",
+    "classes commence",
+    "classes begin",
+    "commencement of classes",
+    "commencement of semester",
+    "semester commencement date"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "revaluation_window",
+   "label": "revaluation window",
+   "value_types": [
+    "duration"
+   ],
+   "heads": [
+    "revaluation",
+    "re evaluation",
+    "rechecking"
+   ],
+   "bound": "ignore",
+   "units": [
+    "day",
+    "working_day",
+    "calendar_day",
+    "week"
+   ]
+  },
+  {
+   "id": "attempts_maximum",
+   "label": "maximum attempts",
+   "value_types": [
+    "number"
+   ],
+   "heads": [
+    "maximum attempts",
+    "attempts allowed",
+    "number of attempts",
+    "permitted attempts",
+    "attempts permitted",
+    "attempts"
+   ],
+   "bound": "max",
+   "units": [
+    "attempt",
+    "time",
+    null
+   ]
+  },
+  {
+   "id": "programme_duration",
+   "label": "programme duration",
+   "value_types": [
+    "duration"
+   ],
+   "heads": [
+    "programme duration",
+    "duration of programme",
+    "course duration",
+    "duration of course",
+    "period to complete programme",
+    "time to complete programme"
+   ],
+   "bound": "explicit",
+   "units": [
+    "year",
+    "month"
+   ]
+  },
+  {
+   "id": "age_limit",
+   "label": "age limit",
+   "value_types": [
+    "duration"
+   ],
+   "heads": [
+    "age",
+    "age limit",
+    "age requirement"
+   ],
+   "bound": "explicit",
+   "units": [
+    "year"
+   ]
+  },
+  {
+   "id": "admission_min_percentage",
+   "label": "minimum admission percentage",
+   "value_types": [
+    "percent"
+   ],
+   "heads": [
+    "eligibility percentage",
+    "admission eligibility percentage",
+    "aggregate percentage",
+    "aggregate marks",
+    "percentage required for admission",
+    "percentage for admission"
+   ],
+   "bound": "min",
+   "units": null
+  },
+  {
+   "id": "scholarship_cgpa_minimum",
+   "label": "scholarship CGPA",
+   "value_types": [
+    "number"
+   ],
+   "heads": [
+    "scholarship cgpa",
+    "cgpa for scholarship",
+    "cgpa required for scholarship",
+    "cgpa to retain scholarship",
+    "cgpa to maintain scholarship"
+   ],
+   "bound": "min",
+   "units": [
+    "cgpa",
+    "point",
+    null
+   ]
+  },
+  {
+   "id": "scholarship_percentage_minimum",
+   "label": "scholarship percentage",
+   "value_types": [
+    "percent"
+   ],
+   "heads": [
+    "scholarship percentage",
+    "percentage for scholarship",
+    "percentage required for scholarship"
+   ],
+   "bound": "min",
+   "units": null
+  },
+  {
+   "id": "library_borrow_limit",
+   "label": "library borrowing limit",
+   "value_types": [
+    "number"
+   ],
+   "heads": [
+    "borrowing limit",
+    "borrow limit",
+    "books borrowed",
+    "books issued",
+    "books per student"
+   ],
+   "bound": "max",
+   "units": [
+    "book",
+    null
+   ]
+  },
+  {
+   "id": "library_loan_period",
+   "label": "library loan period",
+   "value_types": [
+    "duration"
+   ],
+   "heads": [
+    "loan period",
+    "borrowing period",
+    "issue period",
+    "return period"
+   ],
+   "bound": "ignore",
+   "units": [
+    "day",
+    "week"
+   ]
+  },
+  {
+   "id": "internal_weightage",
+   "label": "internal assessment weightage",
+   "value_types": [
+    "percent"
+   ],
+   "heads": [
+    "internal weightage",
+    "internal assessment weightage",
+    "weightage of internal assessment",
+    "continuous assessment weightage",
+    "weightage of continuous assessment"
+   ],
+   "bound": "ignore",
+   "units": null
+  },
+  {
+   "id": "external_weightage",
+   "label": "end-semester exam weightage",
+   "value_types": [
+    "percent"
+   ],
+   "heads": [
+    "external weightage",
+    "end semester examination weightage",
+    "weightage of end semester examination",
+    "semester end examination weightage"
+   ],
+   "bound": "ignore",
+   "units": null
+  }
+ ],
+ "scope_tags": [
+  {
+   "tag": "btech",
+   "group": "program",
+   "patterns": [
+    "\\bb\\.?\\s?tech\\b",
+    "\\bbachelor of technology\\b"
+   ]
+  },
+  {
+   "tag": "mtech",
+   "group": "program",
+   "patterns": [
+    "\\bm\\.?\\s?tech\\b",
+    "\\bmaster of technology\\b"
+   ]
+  },
+  {
+   "tag": "mba",
+   "group": "program",
+   "patterns": [
+    "\\bm\\.?b\\.?a\\b"
+   ]
+  },
+  {
+   "tag": "mca",
+   "group": "program",
+   "patterns": [
+    "\\bm\\.?c\\.?a\\b"
+   ]
+  },
+  {
+   "tag": "bca",
+   "group": "program",
+   "patterns": [
+    "\\bb\\.?c\\.?a\\b"
+   ]
+  },
+  {
+   "tag": "phd",
+   "group": "program",
+   "patterns": [
+    "\\bph\\.?\\s?d\\b",
+    "\\bdoctoral\\b",
+    "\\bresearch scholars?\\b"
+   ]
+  },
+  {
+   "tag": "ug",
+   "group": "program",
+   "patterns": [
+    "\\bug\\b",
+    "\\bundergraduate\\b"
+   ]
+  },
+  {
+   "tag": "pg",
+   "group": "program",
+   "patterns": [
+    "\\bpg\\b",
+    "\\bpostgraduate\\b",
+    "\\bpost-graduate\\b"
+   ]
+  },
+  {
+   "tag": "diploma",
+   "group": "program",
+   "patterns": [
+    "\\bdiploma\\b"
+   ]
+  },
+  {
+   "tag": "theory",
+   "group": "component",
+   "patterns": [
+    "\\btheory\\b"
+   ]
+  },
+  {
+   "tag": "lab",
+   "group": "component",
+   "patterns": [
+    "\\blabs?\\b",
+    "\\blaborator(?:y|ies)\\b",
+    "\\bpracticals?\\b"
+   ]
+  },
+  {
+   "tag": "project",
+   "group": "component",
+   "patterns": [
+    "\\bprojects?\\b",
+    "\\bdissertation\\b",
+    "\\bthesis\\b"
+   ]
+  },
+  {
+   "tag": "hostel",
+   "group": "cohort",
+   "patterns": [
+    "\\bhostel(?:lers|ites)?\\b"
+   ]
+  },
+  {
+   "tag": "day_scholar",
+   "group": "cohort",
+   "patterns": [
+    "\\bday[- ]scholars?\\b"
+   ]
+  },
+  {
+   "tag": "international",
+   "group": "cohort",
+   "patterns": [
+    "\\binternational\\b",
+    "\\bforeign\\b"
+   ]
+  },
+  {
+   "tag": "first_year",
+   "group": "cohort",
+   "patterns": [
+    "\\bfirst[- ]year\\b",
+    "\\b1st[- ]year\\b",
+    "\\bfreshers?\\b"
+   ]
+  },
+  {
+   "tag": "final_year",
+   "group": "cohort",
+   "patterns": [
+    "\\bfinal[- ]year\\b",
+    "\\bfourth[- ]year\\b"
+   ]
+  },
+  {
+   "tag": "lateral_entry",
+   "group": "cohort",
+   "patterns": [
+    "\\blateral\\b"
+   ]
+  },
+  {
+   "tag": "part_time",
+   "group": "cohort",
+   "patterns": [
+    "\\bpart[- ]time\\b"
+   ]
+  },
+  {
+   "tag": "backlog",
+   "group": "cohort",
+   "patterns": [
+    "\\bbacklogs?\\b",
+    "\\barrears?\\b",
+    "\\bsupplementary\\b"
+   ]
+  },
+  {
+   "tag": "engineering",
+   "group": "program",
+   "patterns": [
+    "\\bengineering\\b"
+   ]
+  }
+ ]
+}
