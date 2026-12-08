@@ -1,247 +1,152 @@
-\# Production-Ready RAG Platform using FastAPI and React
-
-
-
-An AI-powered knowledge management platform designed to provide governed, secure and context-aware access to institutional knowledge using Retrieval-Augmented Generation (RAG).
-
-
-
-\## Project Information
-
-
-
-| Detail | Information |
-
-|---|---|
-
-| Institution | KLH University |
-
-| Branch | CSE |
-
-| Academic Year | 2026â€“27 |
-
-| Team ID | 8 |
-
-| Project Supervisor | Dr. K. Anusha |
-
-| Project Phase | CO1 â€“ Governance and Document Ingestion |
-
-
-
-\## Team Members
-
-
-
-| Name | University ID |
-
-|---|---|
-
-| V Deepak | 2520030503 |
-
-| B Jaswanth Bhaskar | 2520030553 |
-
-| C Ashesh | 2520030114 |
-
-
-
-\## Abstract
-
-
-
-The Production-Ready RAG Platform is designed to provide reliable and governed access to institutional knowledge. The system aims to combine document ingestion, information retrieval and AI-generated responses while enforcing role-based access control, purpose limitations and auditability.
-
-
-
-The platform will support document uploads, text extraction, chunking, knowledge retrieval and context-grounded responses. It will prioritize security, transparency and traceability to ensure that users receive information appropriate to their access permissions.
-
-
-
-\## Technology Stack
-
-
-
-\- \*\*Backend:\*\* Python, FastAPI, Pydantic
-
-\- \*\*Frontend:\*\* React (planned)
-
-\- \*\*Database:\*\* SQLite
-
-\- \*\*Document Processing:\*\* PyPDF
-
-\- \*\*Testing:\*\* Pytest, HTTPX
-
-\- \*\*API Documentation:\*\* Swagger UI / OpenAPI
-
-\- \*\*Version Control:\*\* Git and GitHub
-
-
-
-\## Current Project Status
-
-
-
-\### Completed
-
-\- FastAPI backend initialization.
-
-\- Governed query API.
-
-\- Role-based access control.
-
-\- Purpose-based authorization.
-
-\- Structured audit logging with trace IDs.
-
-\- PDF and TXT document ingestion.
-
-\- Text extraction and document chunking.
-
-\- SQLite document and chunk storage.
-
-\- Admin-only document management endpoints.
-
-\- Automated test suite: 233 tests passed.
-
-
-
-\### In Progress
-
-\- Retrieval-Augmented Generation pipeline.
-
-\- Embedding generation and vector-based retrieval.
-
-\- Hybrid search and grounded response generation.
-
-\- React frontend integration.
-
-\- Evaluation and security enhancements.
-
-## Project Structure
+# Production-Ready RAG Platform
+
+An intelligent, role-aware Retrieval-Augmented Generation (RAG) platform designed to provide grounded, context-aware answers from private knowledge collections using locally hosted Large Language Models.
+
+## Overview
+
+The Production-Ready RAG Platform combines semantic document retrieval with local AI generation to help users interact with institutional knowledge and research documents through natural language.
+
+Unlike a basic RAG implementation, the platform focuses on more than question answering. It incorporates role-based access control, secure authentication, evidence-grounded responses, persistent conversations, and administrative knowledge investigation capabilities.
+
+The system is designed to improve answer reliability, protect document access, and make retrieved information easier to verify.
+
+## Key Features
+
+### 1. Document Ingestion and Knowledge Management
+- Supports PDF and TXT document uploads.
+- Extracts and processes document content into manageable chunks.
+- Generates semantic embeddings for document representation.
+- Organizes knowledge into separate document collections.
+- Provides administrative document management capabilities.
+
+### 2. Retrieval-Augmented Generation
+- Uses FAISS for efficient vector similarity search.
+- Employs semantic embeddings to retrieve relevant document passages.
+- Uses Ollama for locally hosted LLM inference.
+- Generates context-aware responses grounded in retrieved evidence.
+- Provides source citations to support generated answers.
+
+### 3. Role-Based Access Control
+- Supports Student, Researcher, and Administrator roles.
+- Restricts document collection access according to user permissions.
+- Separates academic, research, and administrative capabilities.
+- Enforces authorization at the backend level.
+
+### 4. Secure Authentication
+- Implements password hashing and session-based security mechanisms.
+- Uses JWT-based authentication with secure HTTP-only cookies.
+- Provides Multi-Factor Authentication (MFA) for administrators.
+- Supports authenticator-app verification and recovery codes.
+- Maintains security audit records.
+
+### 5. Grounding and Response Reliability
+- Evaluates generated claims against retrieved evidence.
+- Detects potentially unsupported responses.
+- Supports safe refusal and human-review workflows.
+- Uses evidence validation to reduce hallucinated information.
+
+### 6. Persistent AI Conversations
+- Stores conversations and message history.
+- Supports conversation search and continuation.
+- Preserves context for follow-up questions.
+- Enforces conversation ownership and access restrictions.
+
+### 7. Knowledge Investigation Mode
+- Enables administrators to investigate selected knowledge collections.
+- Extracts claims from retrieved document evidence.
+- Examines potential contradictions, exceptions, and differences in scope.
+- Maintains claim-level evidence and source provenance.
+- Presents investigation findings for human review.
+
+*Investigation Mode is an evolving capability; live claim extraction and validation are still undergoing refinement.*
+
+### 8. Analytics and Answer Management
+- Provides workspace activity analytics.
+- Supports saving and revisiting generated answers.
+- Collects user feedback on responses.
+- Maintains answer and citation snapshots for traceability.
+
+## System Architecture
+
+The platform follows a modular architecture consisting of:
+
+1. **Frontend:** React + Vite interface for authentication, document interaction, conversations, analytics, and investigations.
+2. **Backend:** FastAPI REST API handling authentication, authorization, ingestion, retrieval, generation, and application logic.
+3. **Database:** SQLite for users, sessions, document metadata, conversations, saved answers, feedback, and application records.
+4. **Vector Search:** FAISS for similarity-based retrieval over document embeddings.
+5. **Embedding Model:** Sentence Transformers (`all-MiniLM-L6-v2`) for semantic text representation.
+6. **LLM Runtime:** Ollama for local language-model inference.
+
+### High-Level Workflow
 
 ```text
-KLH-CSE-2026-27-team_8-production-ready-RAG-platform/
-¦
-+-- src/
-¦   +-- backend/
-¦       +-- governance/
-¦       +-- ingestion/
-¦       +-- routers/
-¦       +-- tests/
-¦       +-- docs/
-¦       +-- main.py
-¦       +-- database.py
-¦       +-- requirements.txt
-¦
-+-- docs/
-+-- data/
-+-- results/
-+-- reports/
-+-- README.md
-+-- .gitignore
+Document Upload
+      |
+      v
+Text Extraction and Chunking
+      |
+      v
+Embedding Generation
+      |
+      v
+FAISS Vector Index
+      |
+      v
+User Query
+      |
+      v
+Role-Based Access Validation
+      |
+      v
+Relevant Evidence Retrieval
+      |
+      v
+Local LLM Generation
+      |
+      v
+Grounding and Evidence Validation
+      |
+      v
+Answer with Source Citations
 ```
 
-## Setup and Execution
+## Technology Stack
 
-### 1. Clone the repository
+| Component | Technology |
+|---|---|
+| Frontend | React, Vite, JavaScript |
+| Backend | Python, FastAPI |
+| Database | SQLite |
+| Vector Database / Search | FAISS |
+| Embeddings | Sentence Transformers |
+| Language Model Runtime | Ollama |
+| Authentication | JWT, Argon2id, TOTP MFA |
+| API Documentation | FastAPI / Swagger UI |
 
-```bash
-git clone https://github.com/jaswanthbhaskar-elite/KLH-CSE-2026-27-team_8-production-ready-RAG-platform.git
-cd KLH-CSE-2026-27-team_8-production-ready-RAG-platform
-```
+## Project Objectives
 
-### 2. Navigate to the backend
+- Build a complete end-to-end RAG application for private knowledge collections.
+- Improve answer reliability through evidence-based generation and validation.
+- Enforce secure, role-aware access to institutional documents.
+- Support persistent, context-aware AI interactions.
+- Provide administrative tools for investigating and reviewing information across document collections.
+- Demonstrate how modern AI retrieval systems can be integrated with practical software engineering and security principles.
 
-```bash
-cd src/backend
-```
+## Future Scope
 
-### 3. Create a virtual environment
+- Advanced hybrid retrieval combining semantic and keyword search.
+- Improved multi-hop query decomposition and evidence retrieval.
+- Knowledge graph-based representation of claims and relationships.
+- More comprehensive automated RAG evaluation and benchmarking.
+- Improved scalability for larger document collections and concurrent users.
 
-```bash
-python -m venv venv
-```
+## Project Information
 
-### 4. Activate the environment
+**Project:** Production-Ready RAG Platform  
+**Domain:** Artificial Intelligence | Retrieval-Augmented Generation | Full-Stack Development  
+**Architecture:** Modular Client-Server Architecture  
+**Deployment Approach:** Locally hosted AI inference
 
-Windows PowerShell:
+---
 
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-### 5. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 6. Start the API server
-
-```bash
-uvicorn main:app --reload
-```
-
-### 7. Access API documentation
-
-Open:
-
-http://127.0.0.1:8000/docs
-
-### 8. Run automated tests
-
-```bash
-python -m pytest -v
-```
-
-## Phase 4: Authentication, Admin Approval and Local LLM
-
-Real registration and login (Argon2id, JWT in an HttpOnly cookie, CSRF token), admin approval of new accounts, and grounded answer generation with a **local Ollama model**. Full guide, setup commands and checklist: `src/backend/docs/AUTH_AND_LLM.md`. Security limits: `src/backend/docs/SECURITY.md`.
-
-Quick start (Windows PowerShell):
-
-```powershell
-cd src\backend
-pip install -r requirements.txt
-python -m auth.manage create-admin --email you@klh.edu.in --name "Your Name"
-uvicorn main:app --reload
-# second terminal
-cd src\frontend
-npm install
-npm run dev
-```
-
-Ollama must be installed and running separately (`ollama list` shows installed models; set `$env:OLLAMA_MODEL`). No model is downloaded automatically.
-
-### Administrator sign-in
-
-Students sign in at `/login`. Administrators sign in at `/login/admin` with their password and a 6-digit code from an authenticator app (TOTP, works with Google Authenticator). The first sign-in guides the administrator through set-up and shows 10 one-time recovery codes. If both phone and codes are lost: `python -m auth.manage reset-mfa --email <admin>`. See `src/backend/docs/SECURITY.md`.
-
-## Security Note
-
-Authentication is real but this is an academic project, not a certified production system. There is no email recovery, rate limiting is in memory, and the cookie is not Secure unless `AUTH_COOKIE_SECURE=1` behind HTTPS. See `src/backend/docs/SECURITY.md`.
-
-## Documentation
-
-- `src/backend/docs/AUTH_AND_LLM.md`
-- `src/backend/docs/SECURITY.md`
-- `src/backend/docs/CONTEXT_BUDGET.md`
-- `src/backend/docs/API.md`
-- `src/backend/docs/RETRIEVAL.md`
-- `src/backend/docs/DOCUMENT_INGESTION.md`
-- `src/backend/docs/SECURITY_REVIEW.md`
-
-\## Repository
-
-
-
-GitHub: https://github.com/jaswanthbhaskar-elite/KLH-CSE-2026-27-team_8-production-ready-RAG-platform
-
-
-
-\---
-
-
-
-\*\*Project Supervisor:\*\* Dr. K. Anusha
-
-\*\*KLH University | CSE | Academic Year 2026â€“27\*\*
+*Developed as an academic project exploring the integration of Retrieval-Augmented Generation, secure software architecture, and evidence-grounded AI systems.*
