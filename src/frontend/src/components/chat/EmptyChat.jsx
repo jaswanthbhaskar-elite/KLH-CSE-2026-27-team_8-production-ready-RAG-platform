@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react'
+import { CornerDownRight, Lock } from 'lucide-react'
 
 import { allowedScopes, roleLabel, SCOPES } from '../../config/roles.js'
 
@@ -12,16 +12,18 @@ const EXAMPLES = {
   admin: ['What is the process for approving departmental spending?', 'Summarise the attendance regulations.', 'Which documents mention hostel allocation?'],
 }
 
-export default function EmptyChat({ role, onPick }) {
+export default function EmptyChat({ role, onPick, children }) {
   const allowed = allowedScopes(role)
 
   return (
     <div className="empty-chat">
-      <h2 className="empty-chat__title">Search what your role is allowed to see</h2>
+      <h2 className="empty-chat__title">What would you like to know?</h2>
       <p className="empty-chat__lead">
-        Each question is checked against your role and purpose before any document is searched. A local language model then
-        answers from the passages it finds and cites them. If the documents do not say, it tells you instead of guessing.
+        Answers are written from the passages found in your collections, with the source file and page cited. If the documents
+        do not say, you will be told instead of getting a guess.
       </p>
+
+      <div className="empty-chat__console">{children}</div>
 
       <div className="empty-chat__scopes" aria-label={`Collections for the ${roleLabel(role)} role`}>
         {SCOPES.map((scope) =>
@@ -39,9 +41,10 @@ export default function EmptyChat({ role, onPick }) {
       </div>
 
       <div className="examples" role="group" aria-label="Example questions">
-        <p className="examples__title">Example questions</p>
+        <p className="examples__title">Try asking</p>
         {EXAMPLES[role]?.map((example) => (
           <button key={example} type="button" className="example" onClick={() => onPick(example)}>
+            <CornerDownRight size={15} aria-hidden="true" />
             {example}
           </button>
         ))}

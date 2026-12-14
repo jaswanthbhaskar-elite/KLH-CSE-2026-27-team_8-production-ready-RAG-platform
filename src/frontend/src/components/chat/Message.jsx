@@ -4,7 +4,9 @@ import { purposeLabel, scopeLabel } from '../../config/roles.js'
 import Badge from '../common/Badge.jsx'
 import Button from '../common/Button.jsx'
 import CopyButton from '../common/CopyButton.jsx'
-import { LogoMark } from '../common/Logo.jsx'
+import { hueClass } from '../common/collectionIcons.js'
+import { isSaveable } from '../../utils/answers.js'
+import AnswerActions from './AnswerActions.jsx'
 import SourceList from './SourceList.jsx'
 import ThinkingIndicator from './ThinkingIndicator.jsx'
 
@@ -64,41 +66,86 @@ function describe(response) {
   return { tone: 'warn', label: 'Needs review', title: 'No answer was produced. See the reason below.' }
 }
 
-function UserMessage({ message }) {
+function UserMessage({ message, turn }) {
   return (
-    <div className="msg msg--user">
-      <div className="msg__bubble">{message.content}</div>
-      <div className="msg__chips" aria-label="Request settings">
-        <span className="chip">{purposeLabel(message.purpose)}</span>
-        {message.scopes.map((scope) => (
-          <span key={scope} className="chip">
-            {scopeLabel(scope)}
-          </span>
-        ))}
+    <section className="turn__q">
+      {turn ? <span className="turn__no" aria-label={`Question ${turn}`}>Q{turn}</span> : null}
+      <div className="turn__q-body">
+        <h3 className="turn__question">{message.content}</h3>
+        <div className="turn__tags" aria-label="Request settings">
+          <span className="tag">{purposeLabel(message.purpose)}</span>
+          {message.scopes.map((scope) => (
+            <span key={scope} className={`tag tag--scope ${hueClass(scope)}`}>
+              {scopeLabel(scope)}
+            </span>
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   )
 }
 
-function ResponseBody({ message, onOpenSources, onRetry, activeKey, panelOpen }) {
+function ResponseBody({ message, onOpenSources, onRetry, activeKey, panelOpen, answerActions }) {
   const { response } = message
   const badge = describe(response)
   const answered = response.status === 'answered'
   const retryable = response.httpStatus >= 500 || RETRYABLE.has(response.errorCode)
 
+  const hasSources = response.citations.length > 0
   return (
-    <>
-      <div className="msg__status">
-        <Badge tone={badge.tone} title={badge.title}>
-          {badge.label}
-        </Badge>
+    <div className={`turn__a-grid ${hasSources ? 'turn__a-grid--evidence' : ''}`}>
+      <div className="turn__prose">
+        <div className="msg__status">
+          <Badge tone={badge.tone} title={badge.title}>
+            {badge.label}
+          </Badge>
+          {answered && response.model ? <span className="msg__model mono">{response.model}</span> : null}
+        </div>
+
+        {answered && response.answer ? <div className="answer"><p className="msg__text msg__text--answer">{response.answer}</p></div> : null}
+        {answered && hasSources ? (
+          <p className="answer__cites" aria-label="Cited sources">
+            <span>Cites</span>
+            {response.citations.map((source, index) => (
+              <button
+                key={source.key}
+                type="button"
+                className={`ref ${panelOpen && activeKey === source.key ? 'ref--active' : ''}`}
+                onClick={() => onOpenSources(message.id, source.key)}
+                aria-label={`Open source ${index + 1}: ${source.filename ?? 'Unnamed document'}`}
+              >
+                {index + 1}
+              </button>
+            ))}
+          </p>
+        ) : null}
+        {answerActions && isSaveable(message) ? (
+          <AnswerActions
+            answer={response.answer}
+            state={answerActions.get(response.traceId)}
+            onToggleSave={() => answerActions.toggleSave(response.traceId)}
+            onRate={(rating, comment) => answerActions.rate(response.traceId, rating, comment)}
+          />
+        ) : null}
+        {response.reason ? <p className="msg__text">{response.reason}</p> : null}
+        {NEXT_STEP[response.errorCode] ? <p className="msg__hint">{NEXT_STEP[response.errorCode]}</p> : null}
+
+        {retryable ? (
+          <div className="msg__actions">
+            <Button size="sm" icon={RefreshCw} onClick={() => onRetry(message.id)}>
+              Try again
+            </Button>
+          </div>
+        ) : null}
+
+        <footer className="msg__foot">
+          {response.traceId ? (
+            <CopyButton value={response.traceId} label={`trace ${response.traceId.slice(0, 8)}`} title="Copy trace ID" />
+          ) : null}
+        </footer>
       </div>
 
-      {answered && response.answer ? <p className="msg__text msg__text--answer">{response.answer}</p> : null}
-      {response.reason ? <p className="msg__text">{response.reason}</p> : null}
-      {NEXT_STEP[response.errorCode] ? <p className="msg__hint">{NEXT_STEP[response.errorCode]}</p> : null}
-
-      {response.citations.length > 0 ? (
+      {hasSources ? (
         <SourceList
           sources={response.citations}
           label={answered ? 'cited source' : 'retrieved passage'}
@@ -108,22 +155,7 @@ function ResponseBody({ message, onOpenSources, onRetry, activeKey, panelOpen })
           panelOpen={panelOpen}
         />
       ) : null}
-
-      {retryable ? (
-        <div className="msg__actions">
-          <Button size="sm" icon={RefreshCw} onClick={() => onRetry(message.id)}>
-            Try again
-          </Button>
-        </div>
-      ) : null}
-
-      <footer className="msg__foot">
-        {response.traceId ? (
-          <CopyButton value={response.traceId} label={`trace ${response.traceId.slice(0, 8)}`} title="Copy trace ID" />
-        ) : null}
-        {answered && response.model ? <span className="msg__model mono">{response.model}</span> : null}
-      </footer>
-    </>
+    </div>
   )
 }
 
@@ -145,23 +177,19 @@ function ErrorBody({ message, onRetry }) {
   )
 }
 
-function AssistantMessage({ message, onOpenSources, onRetry, onStop, activeKey, panelOpen }) {
+function AssistantMessage({ message, onOpenSources, onRetry, onStop, activeKey, panelOpen, answerActions }) {
   return (
-    <div className="msg msg--assistant">
-      <span className="msg__avatar">
-        <LogoMark size={26} />
-      </span>
-      <div className="msg__body">
-        {message.state === 'pending' ? <ThinkingIndicator onStop={() => onStop(message.id)} /> : null}
-        {message.state === 'done' ? (
-          <ResponseBody message={message} onOpenSources={onOpenSources} onRetry={onRetry} activeKey={activeKey} panelOpen={panelOpen} />
-        ) : null}
-        {message.state === 'error' || message.state === 'cancelled' ? <ErrorBody message={message} onRetry={onRetry} /> : null}
-      </div>
-    </div>
+    <section className="turn__a">
+      {message.state === 'pending' ? <ThinkingIndicator onStop={() => onStop(message.id)} /> : null}
+      {message.state === 'done' ? (
+        <ResponseBody message={message} onOpenSources={onOpenSources} onRetry={onRetry} activeKey={activeKey} panelOpen={panelOpen} answerActions={answerActions} />
+      ) : null}
+      {message.state === 'error' || message.state === 'cancelled' ? <ErrorBody message={message} onRetry={onRetry} /> : null}
+    </section>
   )
 }
 
 export default function Message({ message, ...rest }) {
-  return message.role === 'user' ? <UserMessage message={message} /> : <AssistantMessage message={message} {...rest} />
+  const { turn, ...assistantProps } = rest
+  return message.role === 'user' ? <UserMessage message={message} turn={turn} /> : <AssistantMessage message={message} {...assistantProps} />
 }

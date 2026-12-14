@@ -20,10 +20,13 @@ export default function ThinkingIndicator({ onStop }) {
           <i />
           <i />
         </span>
-        <span>Searching your collections and writing an answer</span>
+        <span>Searching your collections and writing an answer<span className="thinking__time"> · {seconds}s</span></span>
         <Button size="sm" variant="ghost" icon={Square} onClick={onStop}>
           Stop
         </Button>
+      </div>
+      <div className="thinking__lines" aria-hidden="true">
+        <i /><i /><i />
       </div>
       {seconds >= 6 ? (
         <p className="thinking__hint">

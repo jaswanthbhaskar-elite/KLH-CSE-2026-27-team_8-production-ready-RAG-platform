@@ -14,6 +14,7 @@ import sqlite3
 import struct
 import threading
 from datetime import timedelta
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -383,32 +384,68 @@ def test_the_session_factory_itself_refuses_an_admin_without_mfa():
     assert service.start_session(make_account("student")).token             # other roles are unaffected
 
 
+_NOT_APPLICATION_DIRS = {"tests", "tools", "node_modules", "__pycache__", "site-packages", "dist-packages", "venv", ".venv",
+                         "env", ".env", ".git", ".tox", ".mypy_cache", ".pytest_cache", "data", "logs"}
+
+
+def application_python_files(root):
+    """
+    The application's own .py files under `root`. Virtual environments (any folder holding pyvenv.cfg, whatever it is
+    called), installed packages, caches and tooling folders are not application code and are not entered: they can hold
+    thousands of third-party files in other encodings. Folders are pruned while walking, so they are never even listed.
+    """
+    import os
+    for folder, subfolders, files in os.walk(root):
+        subfolders[:] = [name for name in subfolders
+                         if name not in _NOT_APPLICATION_DIRS and not (Path(folder, name, "pyvenv.cfg")).exists()]
+        for name in files:
+            if name.endswith(".py"):
+                yield Path(folder, name)
+
+
+def modules_that_call_start_session(root):
+    # Bytes, not text: the question is only whether the ASCII call appears, and a file in another encoding must not crash the scan.
+    return {str(p.relative_to(root)).replace("\\", "/") for p in application_python_files(root)
+            if b"start_session(" in p.read_bytes() and p.name != "service.py"}
+
 
 def test_only_the_expected_modules_can_create_sessions():
-    import pathlib
+    root = Path(main.__file__).parent
+    assert modules_that_call_start_session(root) == {"auth/router.py", "auth/mfa_router.py"}
+    router_source = (root / "auth" / "router.py").read_text(encoding="utf-8")
+    assert router_source.index('if user.role == "admin"') < router_source.index("service.start_session(user)")
 
-    root = pathlib.Path(main.__file__).parent
-    excluded = {
-        "tests",
-        "tools",
-        "venv",
-        ".venv",
-        "site-packages",
-        "__pycache__",
-    }
 
-    callers = {
-        str(p.relative_to(root)).replace("\\", "/")
-        for p in root.rglob("*.py")
-        if not any(part in excluded for part in p.parts)
-        and "start_session(" in p.read_text(encoding="utf-8")
-        and p.name != "service.py"
-    }
+def test_the_session_scan_ignores_third_party_code_in_any_encoding(tmp_path):
+    (tmp_path / "auth").mkdir()
+    (tmp_path / "auth" / "router.py").write_text("service.start_session(user)\n", encoding="utf-8")
+    for name in ("venv", ".venv", "myenv"):                                   # a virtual environment under any name
+        site = tmp_path / name / "Lib" / "site-packages" / "pkg"
+        site.mkdir(parents=True)
+        if name == "myenv":
+            (tmp_path / name / "pyvenv.cfg").write_text("home = x\n")
+        (site / "big5.py").write_bytes("# 繁體中文\nstart_session(\n".encode("big5"))   # third-party file that is not UTF-8
+        (site / "evil.py").write_text("start_session(\n", encoding="utf-8")
+    (tmp_path / "node_modules" / "x").mkdir(parents=True)
+    (tmp_path / "node_modules" / "x" / "a.py").write_text("start_session(\n", encoding="utf-8")
+    assert modules_that_call_start_session(tmp_path) == {"auth/router.py"}
 
-    assert callers == {
-        "auth/router.py",
-        "auth/mfa_router.py",
-    }
+
+def test_the_session_scan_still_catches_a_new_application_module(tmp_path):
+    (tmp_path / "auth").mkdir()
+    (tmp_path / "auth" / "router.py").write_text("service.start_session(user)\n", encoding="utf-8")
+    (tmp_path / "routers").mkdir()
+    (tmp_path / "routers" / "backdoor.py").write_text("def f(u):\n    return service.start_session(u)\n", encoding="utf-8")
+    (tmp_path / "routers" / "legacy.py").write_bytes("# 中文\nservice.start_session(u)\n".encode("big5"))   # a non-UTF-8 APPLICATION file is still scanned
+    assert modules_that_call_start_session(tmp_path) == {"auth/router.py", "routers/backdoor.py", "routers/legacy.py"}
+
+
+def test_the_scan_prunes_virtual_environments_without_listing_them(tmp_path):
+    (tmp_path / "app.py").write_text("x = 1\n")
+    (tmp_path / "venv").mkdir()
+    (tmp_path / "venv" / "pyvenv.cfg").write_text("home = x\n")
+    (tmp_path / "venv" / "lib.py").write_text("x = 1\n")
+    assert [p.name for p in application_python_files(tmp_path)] == ["app.py"]
 
 
 def test_no_setting_turns_two_step_verification_off(api, monkeypatch):
@@ -867,7 +904,13 @@ def test_enabling_mfa_adds_tables_and_leaves_existing_rows_alone(tmp_path, monke
 
     connection = sqlite3.connect(db_file)
     tables_after = {r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    assert tables_after - tables_before == {"user_mfa", "mfa_recovery_codes", "mfa_challenges", "session_mfa"}
+    added = tables_after - tables_before
+    assert {"user_mfa", "mfa_recovery_codes", "mfa_challenges", "session_mfa"} <= added
+    # The workspace upgrade (activity/schema.py) adds its own tables the same way: purely additive.
+    assert added - {"user_mfa", "mfa_recovery_codes", "mfa_challenges", "session_mfa"} == {
+        "activity_meta", "query_events", "answers", "saved_answers", "answer_feedback",
+        "conversations", "conversation_messages", "investigations", "investigation_rounds",   # conversations/schema.py and investigations/schema.py, also additive
+        "students", "notifications", "alert_suggestions", "alert_settings"}                 # alerts/schema.py (student alerts), also additive
     assert connection.execute("SELECT * FROM users").fetchall() == rows_before
     assert "mfa" not in " ".join(r[1] for r in connection.execute("PRAGMA table_info(users)"))     # users table untouched
     connection.close()

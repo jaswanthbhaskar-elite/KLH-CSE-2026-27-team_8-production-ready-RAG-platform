@@ -47,13 +47,13 @@ function Manager({ openNav }) {
 
   return (
     <>
-      <TopBar onMenu={openNav} title="Documents">
+      <TopBar onMenu={openNav} title="Manage documents" subtitle="Upload, inspect and delete">
         <Button size="sm" icon={RefreshCw} onClick={() => reload()}>Refresh</Button>
       </TopBar>
       <div className="page">
         <div className="page__inner">
           <header className="page__head">
-            <h2 className="page__title">Document library</h2>
+            <h2 className="page__title">Manage documents</h2>
             <p className="page__lead">Upload PDF or TXT files into one collection each. Roles can only search the collections they are allowed to see.</p>
           </header>
 

@@ -65,3 +65,22 @@ export function RequireAdmin() {
   }
   return <Outlet context={outlet} />
 }
+
+/** Notifications belong to student accounts. A convenience for the interface; the server refuses every other role. */
+export function RequireStudent() {
+  const { role } = useAuth()
+  const outlet = useOutletContext()
+  if (role !== 'student') {
+    return (
+      <>
+        <TopBar onMenu={outlet?.openNav} title="Students only" />
+        <div className="chat__empty-wrap">
+          <EmptyState icon={CloudOff} title="Notifications are for student accounts">
+            Your account does not have a student notification inbox.
+          </EmptyState>
+        </div>
+      </>
+    )
+  }
+  return <Outlet context={outlet} />
+}

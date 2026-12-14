@@ -5,12 +5,18 @@ import time
 from contextlib import asynccontextmanager
 from uuid import UUID, uuid4
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 import database
+from activity.recorder import record_query_outcome
+from conversations import repository as conversation_store
+from conversations import service as conversation_service
+from routers.conversations import router as conversations_router
+from routers.investigations import router as investigations_router
+from routers.alerts import router as alerts_router
 from auth.deps import AuthUser, current_user
 from auth.errors import AuthError
 from auth.mfa_router import mfa_router
@@ -27,7 +33,9 @@ from llm.runtime import get_generation_gate, get_generator, get_query_limiter
 from retrieval.errors import RetrievalAuthorizationError, RetrievalError
 from retrieval.runtime import get_retrieval_service
 from routers.admin import router as admin_router
+from routers.analytics import router as analytics_router
 from routers.documents import router as documents_router
+from routers.saved import router as saved_router
 from schemas import HealthResponse, HomeResponse, QueryRequest, QueryResponse
 
 logging.basicConfig(
@@ -157,6 +165,11 @@ app.include_router(mfa_router)
 app.include_router(admin_users_router)
 app.include_router(admin_router)
 app.include_router(documents_router)
+app.include_router(analytics_router)
+app.include_router(saved_router)
+app.include_router(conversations_router)
+app.include_router(investigations_router)
+app.include_router(alerts_router)
 
 
 # ---------------------------------------------------------------------------
@@ -283,7 +296,7 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
 async def auth_error_handler(request: Request, exc: AuthError):
     """Authentication and authorization failures, in the platform's structured shape."""
     trace_id = getattr(exc, "trace_id", None) or uuid4()
-    if request.url.path.startswith(("/query", "/documents", "/admin")):
+    if request.url.path.startswith(("/query", "/documents", "/admin", "/investigations")):
         # Sign-in and registration failures are logged by their own endpoints.
         log_auth_event(
             trace_id=trace_id, action="access", decision="deny",
@@ -388,7 +401,35 @@ def health():
         },
     },
 )
-def process_query(request: QueryRequest, user: AuthUser = Depends(current_user)):
+def process_query(request: QueryRequest, background: BackgroundTasks, user: AuthUser = Depends(current_user)):
+    # Every response of a signed-in account is recorded as metadata (and, for answers, stored server-side so it can
+    # be saved later). The recorder never raises and only reads the finished response; see activity/recorder.py.
+    # It runs AFTER the response has been sent, so a slow or locked database can never delay an answer or, above all,
+    # a fast overload refusal (503). A request that raises is recorded at once: that path is rare and has no response.
+    pipeline_request = request
+    conversation_id = str(request.conversation_id) if request.conversation_id else None
+    if conversation_id:
+        # Ownership is checked before anything is retrieved or generated. Someone else's conversation looks like a missing one.
+        try:
+            question = conversation_service.effective_question(user.user_id, conversation_id, request.question)
+        except conversation_store.ConversationFull:
+            raise AuthError(409, "conversation_full", "This conversation is full. Start a new chat to keep going.")
+        if question is None:
+            raise AuthError(404, "conversation_not_found", "No conversation of yours was found for that ID.")
+        if question != request.question:
+            pipeline_request = request.model_copy(update={"question": question})
+    try:
+        response = _handle_query(pipeline_request, user)
+    except Exception:
+        record_query_outcome(user, request, None, failed=True)
+        raise
+    background.add_task(record_query_outcome, user, request, response)
+    if conversation_id:
+        background.add_task(conversation_service.record_turn, user, conversation_id, request, response)
+    return response
+
+
+def _handle_query(request: QueryRequest, user: AuthUser):
     # One unique trace ID per request, reused in the audit log and the response.
     # Identity and role come from the verified session (see auth/deps.py).
     trace_id = user.trace_id

@@ -22,6 +22,9 @@ class QueryRequest(BaseModel):
     knowledge_scope: list[
         Annotated[str, Field(min_length=1, max_length=64)]
     ] | None = Field(default=None, max_length=10)
+    # Optional. When present, the question and its answer are saved to this conversation (which must be yours),
+    # and a short or referring follow-up is understood in the light of your earlier questions in it.
+    conversation_id: UUID | None = None
 
     @field_validator("question", mode="before")
     @classmethod
