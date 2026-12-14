@@ -1,0 +1,78 @@
+/* Student alerts and notifications: the Obsidian tokens only, no new palette. */
+.nav__badge { margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 11.5px; font-weight: 650; text-align: center; }
+.app--rail .nav__badge { position: absolute; top: 2px; right: 2px; margin: 0; min-width: 16px; padding: 0 4px; font-size: 10px; }
+.app--rail .nav__item { position: relative; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.note-page, .sa { display: flex; flex-direction: column; gap: 16px; }
+.note-bar, .sa-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.note-list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.note-skeleton { display: grid; gap: 10px; }
+.note { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--border); border-left-width: 3px; border-radius: 14px; background: var(--bg-panel); }
+.note--unread { border-color: var(--accent-line); background: var(--accent-soft); }
+.note--high { border-left-color: var(--danger-fg); }
+.note--medium { border-left-color: var(--warn-fg); }
+.note--low { border-left-color: var(--border-strong); }
+.note--read { opacity: 0.82; }
+.note__head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.note__dot { width: 8px; height: 8px; margin-left: auto; border-radius: 50%; background: var(--accent); }
+.note__title { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+.note__message { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); white-space: pre-wrap; }
+.note__foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.note__meta { font-size: 12.5px; color: var(--text-faint); }
+
+.sa-threshold { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
+.sa-threshold input { width: 72px; height: 32px; }
+.sa-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-panel); }
+.sa-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sa-table th, .sa-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; font-weight: 500; }
+.sa-table thead th { font-size: 12px; color: var(--text-faint); white-space: nowrap; }
+.sa-table tbody tr:last-child > * { border-bottom: 0; }
+.sa-name { display: block; font-weight: 600; color: var(--text); }
+.sa-sub { display: block; margin: 2px 0 0; font-size: 12px; color: var(--text-faint); }
+.sa-bad { color: var(--danger-fg); font-weight: 600; }
+.sa-flags { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; align-items: flex-start; }
+.sa-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+
+.sa-suggest, .sa-sent { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.sa-suggest__item, .sa-sent__item { display: flex; justify-content: space-between; gap: 16px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-panel); flex-wrap: wrap; }
+.sa-suggest__top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sa-suggest__title { margin: 6px 0 2px; font-weight: 600; font-size: 14px; }
+.sa-suggest__msg { margin: 0 0 4px; font-size: 13.5px; line-height: 1.5; color: var(--text-muted); max-width: 70ch; }
+.sa-suggest__actions { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+
+.sa-form { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.sa-form__who { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-panel); max-height: 480px; overflow: auto; }
+.sa-form__who legend { padding: 0 6px; font-size: 13px; font-weight: 600; }
+.sa-form__quick { display: flex; gap: 6px; }
+.sa-pick { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--tint-1); cursor: pointer; font-size: 13.5px; }
+.sa-pick small { display: block; font-size: 12px; color: var(--text-faint); }
+.sa-pick--on { border-color: var(--accent-line); background: var(--accent-soft); }
+.sa-pick input { accent-color: var(--accent); }
+.sa-pick:focus-within { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.sa-form__fields { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.sa-form__fields .form-field__input { width: 100%; }
+.sa-form__text { resize: vertical; min-height: 110px; }
+.sa-problems { margin: 0; padding: 8px 12px 8px 28px; border: 1px solid var(--danger-line); border-radius: 10px; background: var(--danger-soft); color: var(--danger-fg); font-size: 13px; }
+@media (max-width: 860px) { .sa-form { grid-template-columns: minmax(0, 1fr); } }
+.page__inner.sa { max-width: 1240px; }
+.page__inner.note-page { max-width: 820px; }
+
+/* Student table: a real table on wide screens; below 1100px each row becomes a card so names, figures and buttons are never clipped. */
+.sa-table-wrap { overflow-x: visible; }
+.sa-linked { overflow-wrap: anywhere; max-width: 220px; }
+.sa-table th[scope="row"] { min-width: 220px; }
+.sa-sub { overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  .sa-table-wrap { border: 0; background: none; }
+  .sa-table, .sa-table tbody, .sa-table tr, .sa-table th, .sa-table td { display: block; width: 100%; }
+  .sa-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sa-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+  .sa-table tr { padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-panel); }
+  .sa-table th, .sa-table td { padding: 6px 0; border-bottom: 0; }
+  .sa-table th[scope="row"] { min-width: 0; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+  .sa-table td[data-label] { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .sa-table td[data-label]::before { content: attr(data-label); font-size: 12px; font-weight: 500; color: var(--text-faint); }
+  .sa-table td.sa-actions { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; }
+  .sa-table td.sa-actions::before { display: none; }
+}

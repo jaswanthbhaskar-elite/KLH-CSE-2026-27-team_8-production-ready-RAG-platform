@@ -17,8 +17,8 @@
     color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
 }
 .btn:hover:not(:disabled) {
-  background: #20262b;
-  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--bg-btn-hover);
+  border-color: var(--border-hover);
 }
 .btn:disabled {
   opacity: 0.45;
@@ -28,13 +28,13 @@
   flex: none;
 }
 .btn--primary {
-  background: var(--accent);
+  background: var(--accent-solid) var(--grad-primary);
   border-color: transparent;
   color: var(--accent-ink);
   font-weight: 600;
 }
 .btn--primary:hover:not(:disabled) {
-  background: var(--accent-strong);
+  background: var(--accent-solid-hover);
   border-color: transparent;
 }
 .btn--ghost {
@@ -50,11 +50,11 @@
 .btn--danger {
   background: var(--danger);
   border-color: transparent;
-  color: #2a0907;
+  color: var(--danger-ink);
   font-weight: 600;
 }
 .btn--danger:hover:not(:disabled) {
-  background: #f68b86;
+  background: var(--danger-hover);
   border-color: transparent;
 }
 .btn--sm {
@@ -96,36 +96,36 @@
   padding: 0 8px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--tint-1);
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
 }
 .badge--accent {
-  color: var(--accent-strong);
+  color: var(--accent-text);
   background: var(--accent-soft);
   border-color: var(--accent-line);
 }
 .badge--warn {
-  color: var(--warn);
+  color: var(--warn-fg);
   background: var(--warn-soft);
   border-color: var(--warn-line);
 }
 .badge--danger {
-  color: var(--danger);
+  color: var(--danger-fg);
   background: var(--danger-soft);
   border-color: var(--danger-line);
 }
 .badge--success {
-  color: var(--success);
+  color: var(--success-fg);
   background: var(--success-soft);
-  border-color: rgba(116, 210, 156, 0.3);
+  border-color: var(--success-line);
 }
 .badge--info {
-  color: var(--info);
+  color: var(--info-fg);
   background: var(--info-soft);
-  border-color: rgba(125, 177, 247, 0.3);
+  border-color: var(--info-line);
 }
 
 /* ---------- Form controls ---------- */
@@ -153,7 +153,7 @@
   transition: border-color var(--dur-fast) var(--ease);
 }
 .select:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.24);
+  border-color: var(--border-hover);
 }
 .select:disabled {
   opacity: 0.5;
@@ -171,7 +171,7 @@
   color: var(--text);
 }
 .select option {
-  background: #1a1f23;
+  background: var(--bg-raised);
   color: var(--text);
 }
 
@@ -183,7 +183,7 @@
   padding: 11px 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--tint-1);
   color: var(--text-muted);
   font-size: 13px;
   line-height: 1.5;
@@ -198,31 +198,31 @@
 }
 .banner--info {
   background: var(--info-soft);
-  border-color: rgba(125, 177, 247, 0.26);
+  border-color: var(--info-line);
 }
 .banner--info > svg {
-  color: var(--info);
+  color: var(--info-fg);
 }
 .banner--warn {
   background: var(--warn-soft);
   border-color: var(--warn-line);
 }
 .banner--warn > svg {
-  color: var(--warn);
+  color: var(--warn-fg);
 }
 .banner--danger {
   background: var(--danger-soft);
   border-color: var(--danger-line);
 }
 .banner--danger > svg {
-  color: var(--danger);
+  color: var(--danger-fg);
 }
 .banner--success {
   background: var(--success-soft);
-  border-color: rgba(116, 210, 156, 0.28);
+  border-color: var(--success-line);
 }
 .banner--success > svg {
-  color: var(--success);
+  color: var(--success-fg);
 }
 .banner__actions {
   display: flex;
@@ -234,7 +234,7 @@
 .skeleton {
   display: block;
   border-radius: var(--radius-xs);
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0.04) 75%);
+  background: linear-gradient(90deg, var(--tint-1) 25%, var(--tint-3) 50%, var(--tint-1) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
@@ -327,13 +327,13 @@
   margin-top: 2px;
 }
 .toast--success > svg {
-  color: var(--success);
+  color: var(--success-fg);
 }
 .toast--error > svg {
-  color: var(--danger);
+  color: var(--danger-fg);
 }
 .toast--info > svg {
-  color: var(--info);
+  color: var(--info-fg);
 }
 .toast__text {
   flex: 1;

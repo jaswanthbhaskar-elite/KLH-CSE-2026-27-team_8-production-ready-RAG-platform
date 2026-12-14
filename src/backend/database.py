@@ -17,8 +17,12 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
+from activity.schema import ACTIVITY_SCHEMA, ensure_collection_start
 from auth.mfa_schema import MFA_SCHEMA
 from auth.schema import AUTH_SCHEMA
+from conversations.schema import CONVERSATION_SCHEMA
+from investigations.schema import INVESTIGATION_SCHEMA
+from alerts.schema import ALERTS_SCHEMA
 from ingestion.chunking import Chunk
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent / "data" / "knowledge.db"
@@ -77,7 +81,8 @@ def get_connection() -> Iterator[sqlite3.Connection]:
         connection.row_factory = sqlite3.Row
         # SQLite ignores foreign keys unless this is switched on per connection.
         connection.execute("PRAGMA foreign_keys = ON")
-        connection.executescript(SCHEMA + AUTH_SCHEMA + MFA_SCHEMA)  # cheap: does nothing if tables exist
+        connection.executescript(SCHEMA + AUTH_SCHEMA + MFA_SCHEMA + ACTIVITY_SCHEMA + CONVERSATION_SCHEMA + INVESTIGATION_SCHEMA + ALERTS_SCHEMA)  # cheap: does nothing if tables exist
+        ensure_collection_start(connection)  # a read; writes only the very first time
         yield connection
         connection.commit()
     except Exception:

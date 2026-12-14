@@ -149,7 +149,7 @@ export default function UsersPage() {
 
   return (
     <>
-      <TopBar onMenu={openNav} title="User management">
+      <TopBar onMenu={openNav} title="User & Access Management" subtitle="Platform accounts, roles, approvals, status and security">
         <Button size="sm" icon={RefreshCw} onClick={() => reload()}>Refresh</Button>
       </TopBar>
 

@@ -8,6 +8,8 @@ function body(result) {
   return result.body
 }
 
+export const ANALYTICS_SECTIONS = ['knowledge', 'queries', 'feedback', 'usage']
+
 export const USER_ACTIONS = ['approve', 'reject', 'suspend', 'reinstate']
 
 /** Administrator-only endpoints: user management, search index, language model status. */
@@ -35,6 +37,12 @@ export function createAdminApi(client) {
     rebuildIndex({ signal } = {}) {
       // Embedding every passage can take a while on the first run.
       return client.request('/admin/index/rebuild', { method: 'POST', signal, timeout: 600000 }).then(body)
+    },
+
+    /** One analytics section. Aggregates only; the backend never sends questions, answers or user identities. */
+    analytics({ section, signal }) {
+      if (!ANALYTICS_SECTIONS.includes(section)) throw new Error(`Unknown analytics section: ${section}`)
+      return client.request(`/admin/analytics/${section}`, { signal }).then(body)
     },
 
     llmStatus({ signal } = {}) {

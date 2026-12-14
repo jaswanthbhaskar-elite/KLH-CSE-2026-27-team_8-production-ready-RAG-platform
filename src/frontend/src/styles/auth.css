@@ -7,7 +7,7 @@
   gap: 18px;
   min-height: 100dvh;
   padding: 32px 16px;
-  background: radial-gradient(900px 380px at 50% -140px, rgba(98, 196, 178, 0.07), transparent 70%), var(--bg-app);
+  background: radial-gradient(900px 380px at 50% -140px, var(--glow), transparent 70%), var(--bg-app);
 }
 .auth__card {
   display: flex;
@@ -59,7 +59,7 @@
   font-size: 13.5px;
 }
 .auth a:not(.btn) {
-  color: var(--accent-strong);
+  color: var(--accent-text);
   text-decoration: none;
 }
 .auth a:not(.btn):hover {
@@ -104,14 +104,14 @@
   background: var(--warn-soft);
 }
 .auth__status--pending > svg {
-  color: var(--warn);
+  color: var(--warn-fg);
 }
 .auth__status--blocked {
   border: 1px solid var(--danger-line);
   background: var(--danger-soft);
 }
 .auth__status--blocked > svg {
-  color: var(--danger);
+  color: var(--danger-fg);
 }
 
 /* ---------- Form fields ---------- */
@@ -145,7 +145,7 @@ select.form-field__input {
   padding-right: 8px;
 }
 .form-field__input:hover {
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: var(--border-hover);
 }
 .form-field__input:focus-visible {
   outline: none;
@@ -185,7 +185,7 @@ select.form-field__input {
   color: var(--text-faint);
 }
 .form-field__error {
-  color: var(--danger);
+  color: var(--danger-fg);
 }
 .modal .form-field__input {
   margin: 6px 0 12px;
@@ -255,13 +255,13 @@ select.form-field__input {
   min-width: 20px;
   padding: 1px 6px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--tint-2);
   font-size: 11.5px;
   text-align: center;
 }
 .tabs__count--alert {
   background: var(--warn-soft);
-  color: var(--warn);
+  color: var(--warn-fg);
 }
 .card.users,
 .users {
@@ -479,7 +479,7 @@ select.form-field__input {
   text-decoration: none;
 }
 .auth .portal-switch__item[aria-current='page'] {
-  background: var(--bg-active);
+  background: var(--accent-soft);
   color: var(--text);
   cursor: default;
 }
@@ -489,15 +489,10 @@ select.form-field__input {
   outline-offset: 2px;
 }
 
-/* The administrator entrance: a different accent (blue instead of verdigris) and a labelled card,
+/* The administrator entrance: a different accent (cyan instead of violet; see tokens.css) and a labelled card,
    so it cannot be mistaken for the student form at a glance. */
 .auth--admin {
-  --accent: #7db1f7;
-  --accent-strong: #a6c9fa;
-  --accent-ink: #07182e;
-  --accent-soft: rgba(125, 177, 247, 0.12);
-  --accent-line: rgba(125, 177, 247, 0.4);
-  background: radial-gradient(900px 380px at 50% -140px, rgba(125, 177, 247, 0.09), transparent 70%), var(--bg-app);
+  background: radial-gradient(900px 380px at 50% -140px, var(--glow), transparent 70%), var(--bg-app);
 }
 .auth--admin .auth__card {
   border-top: 2px solid var(--accent);
@@ -508,7 +503,7 @@ select.form-field__input {
   border: 1px solid var(--accent-line);
   border-radius: 999px;
   background: var(--accent-soft);
-  color: var(--accent-strong);
+  color: var(--accent-text);
   font-size: 12px;
   font-weight: 600;
 }
@@ -527,7 +522,7 @@ select.form-field__input {
   padding: 2px 0;
   border: 0;
   background: none;
-  color: var(--accent-strong);
+  color: var(--accent-text);
   font: inherit;
   font-size: 13px;
   cursor: pointer;

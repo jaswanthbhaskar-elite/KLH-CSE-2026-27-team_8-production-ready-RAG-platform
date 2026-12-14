@@ -1,7 +1,11 @@
 import { createAdminApi } from './admin.js'
+import { createAlertsApi } from './alerts.js'
+import { createAnswersApi } from './answers.js'
 import { createAuthApi } from './auth.js'
 import { createClient } from './client.js'
+import { createConversationsApi } from './conversations.js'
 import { createDocumentsApi } from './documents.js'
+import { createInvestigationsApi } from './investigations.js'
 import { createQueryApi } from './query.js'
 import { getCsrfToken, reportSessionProblem } from './session.js'
 
@@ -13,6 +17,10 @@ export const authApi = createAuthApi(client)
 export const queryApi = createQueryApi(client)
 export const documentsApi = createDocumentsApi(client)
 export const adminApi = createAdminApi(client)
+export const answersApi = createAnswersApi(client)
+export const conversationsApi = createConversationsApi(client)
+export const investigationsApi = createInvestigationsApi(client)
+export const alertsApi = createAlertsApi(client)
 
 export async function fetchHealth(signal) {
   const result = await client.request('/health', { signal, timeout: 5000 })

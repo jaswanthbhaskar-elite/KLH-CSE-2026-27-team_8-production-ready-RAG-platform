@@ -121,7 +121,7 @@ class RetrievalService:
         return list(dict.fromkeys(requested_scopes))
 
     @staticmethod
-    def _validate(question: str, top_k: int | None) -> tuple[str, int]:
+    def _validate(question: str, top_k: int | None, max_top_k: int | None = None) -> tuple[str, int]:
         if not isinstance(question, str) or not question.strip():
             raise InvalidRetrievalRequest("The question must not be empty.")
         question = question.strip()
@@ -130,20 +130,27 @@ class RetrievalService:
                 f"The question is longer than {config.MAX_QUESTION_CHARS} characters."
             )
         top_k = config.DEFAULT_TOP_K if top_k is None else top_k
-        if isinstance(top_k, bool) or not isinstance(top_k, int) or not 1 <= top_k <= config.MAX_TOP_K:
-            raise InvalidRetrievalRequest(f"top_k must be a whole number from 1 to {config.MAX_TOP_K}.")
+        ceiling = config.MAX_TOP_K if max_top_k is None else max_top_k
+        if isinstance(top_k, bool) or not isinstance(top_k, int) or not 1 <= top_k <= ceiling:
+            raise InvalidRetrievalRequest(f"top_k must be a whole number from 1 to {ceiling}.")
         return question, top_k
+
+    def index_chunk_ids(self, scope: str) -> set[str] | None:
+        """Chunk IDs held by a scope's index, or None if the scope has no index. Used to report chunks the index does not cover. Reads no text."""
+        index = self._load_index(self._directory(), scope)
+        return None if index is None else {entry.chunk_id for entry in index.entries}
 
     # ----- main entry point -----
 
     def retrieve(self, *, role: str, purpose: str, requested_scopes: list[str] | None,
-                 question: str, top_k: int | None = None) -> RetrievalResult:
+                 question: str, top_k: int | None = None, max_top_k: int | None = None) -> RetrievalResult:
+        """`max_top_k` raises the ceiling on top_k for callers that must read deeper than a chat answer (investigations). Authorization is unchanged."""
         # 1. Authorization FIRST. Nothing below runs unless this passes.
         scopes = self._authorize(role, purpose, requested_scopes)
         allowed_scopes = set(scopes)
 
         # 2. Input validation
-        question, top_k = self._validate(question, top_k)
+        question, top_k = self._validate(question, top_k, max_top_k)
 
         # 3. Open only the authorized scopes' indexes
         directory = self._directory()

@@ -1,4 +1,4 @@
-import { ArrowUp, Square } from 'lucide-react'
+import { ArrowUp, Sparkles, Square } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 
 import { allowedPurposes, purposeLabel } from '../../config/roles.js'
@@ -15,7 +15,7 @@ export function validateQuestion(text, scopes) {
   return { ok: true, reason: null }
 }
 
-export default function Composer({ role, value, onChange, onSubmit, onStop, busy, purpose, onPurposeChange, scopes, onScopesChange, focusToken }) {
+export default function Composer({ role, value, onChange, onSubmit, onStop, busy, purpose, onPurposeChange, scopes, onScopesChange, focusToken, placeholder = 'Ask about documents you can access', idPrefix = 'chat' }) {
   const textarea = useRef(null)
   const check = validateQuestion(value, scopes)
   const length = value.trim().length
@@ -47,28 +47,31 @@ export default function Composer({ role, value, onChange, onSubmit, onStop, busy
         if (check.ok && !busy) onSubmit()
       }}
     >
-      <label htmlFor="question" className="sr-only">
+      <label htmlFor={`${idPrefix}-question`} className="sr-only">
         Your question
       </label>
+      <div className="composer__field">
+      <span className="composer__glyph" aria-hidden="true"><Sparkles size={18} /></span>
       <textarea
-        id="question"
+        id={`${idPrefix}-question`}
         ref={textarea}
         className="composer__input"
         rows={1}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={onKeyDown}
-        placeholder="Ask about documents you can access"
+        placeholder={placeholder}
         maxLength={MAX_QUESTION + 200}
-        aria-describedby="composer-help"
+        aria-describedby={`${idPrefix}-help`}
       />
+      </div>
 
       <div className="composer__bar">
         <div className="composer__controls">
-          <label className="sr-only" htmlFor="purpose">
+          <label className="sr-only" htmlFor={`${idPrefix}-purpose`}>
             Purpose
           </label>
-          <select id="purpose" className="select select--compact" value={purpose} onChange={(event) => onPurposeChange(event.target.value)}>
+          <select id={`${idPrefix}-purpose`} className="select select--compact" value={purpose} onChange={(event) => onPurposeChange(event.target.value)}>
             {allowedPurposes(role).map((id) => (
               <option key={id} value={id}>
                 {purposeLabel(id)} purpose
@@ -96,7 +99,7 @@ export default function Composer({ role, value, onChange, onSubmit, onStop, busy
         </div>
       </div>
 
-      <p className="composer__help" id="composer-help">
+      <p className="composer__help" id={`${idPrefix}-help`}>
         {check.ok || length === 0 ? 'Enter to send, Shift+Enter for a new line.' : check.reason}
       </p>
     </form>

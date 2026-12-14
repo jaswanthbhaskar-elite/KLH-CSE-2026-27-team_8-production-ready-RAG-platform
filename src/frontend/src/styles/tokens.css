@@ -1,40 +1,113 @@
+@font-face { font-family: 'Bricolage Grotesque'; src: url('/fonts/bricolage-grotesque.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; src: url('/fonts/instrument-sans.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('/fonts/jetbrains-mono-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('/fonts/jetbrains-mono-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+
+/*
+  Colour system: "Midnight Aurora" (dark) and "Clean Aurora" (light).
+  Every screen takes its colour from these names only. Changing the look means changing this file.
+
+  Fill vs text: --accent, --success, --warn, --danger and --accent-2 are the palette colours, used for fills,
+  borders, bars and icons. Where a colour is used as small TEXT it goes through the matching -fg / -text token,
+  which equals the palette colour in dark mode and is one step deeper in light mode so it meets WCAG AA (4.5:1).
+*/
+/*
+  Colour system: "Obsidian". One dark theme, no light variant.
+  Surfaces step from obsidian (sidebar) through midnight navy (panels) to raised navy (menus, hover).
+  Violet is action and selection. Cyan is information, sources and retrieval. Lime, amber and rose are status only.
+  Small text uses the -fg / -text tokens, all checked against 4.5:1 on every surface they sit on.
+*/
 :root {
   color-scheme: dark;
 
-  /* Surfaces: a cool graphite, not pure black, so borders and shadows can do real work */
-  --bg-app: #0f1214;
-  --bg-sidebar: #0b0e10;
-  --bg-panel: #14181b;
-  --bg-raised: #1a1f23;
-  --bg-input: #12161a;
-  --bg-hover: rgba(255, 255, 255, 0.045);
-  --bg-active: rgba(255, 255, 255, 0.075);
-  --scrim: rgba(4, 6, 7, 0.62);
+  --bg-sidebar: #04060b;
+  --bg-app: #070a12;
+  --bg-panel: #0c1220;
+  --bg-raised: #131c31;
+  --bg-input: #0a0f1c;
+  --bg-hover: rgba(150, 168, 215, 0.075);
+  --bg-active: rgba(124, 92, 255, 0.17);
+  --bg-btn-hover: #19243e;
+  --scrim: rgba(2, 4, 10, 0.72);
 
-  --border: rgba(255, 255, 255, 0.075);
-  --border-strong: rgba(255, 255, 255, 0.14);
+  --border: #1a253d;
+  --border-strong: #2d3f64;
+  --border-hover: #435a88;
 
-  --text: #e8eaec;
-  --text-muted: #98a0a8;
-  --text-faint: #6b737b;
+  --text: #eef2fb;
+  --text-muted: #9aa7c2;
+  --text-faint: #8391ae;
 
-  /* One accent, verdigris, kept for focus, primary actions and relevance meters */
-  --accent: #62c4b2;
-  --accent-strong: #84d9c9;
-  --accent-ink: #062018;
-  --accent-soft: rgba(98, 196, 178, 0.12);
-  --accent-line: rgba(98, 196, 178, 0.38);
+  --accent: #7c5cff;
+  --accent-strong: #a592ff;
+  --accent-text: #a592ff;
+  --accent-solid: #6a47f5;
+  --accent-solid-hover: #7a5cff;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(124, 92, 255, 0.16);
+  --accent-line: rgba(124, 92, 255, 0.5);
 
-  --warn: #e6b062;
-  --warn-soft: rgba(230, 176, 98, 0.12);
-  --warn-line: rgba(230, 176, 98, 0.32);
-  --danger: #f0716b;
-  --danger-soft: rgba(240, 113, 107, 0.12);
-  --danger-line: rgba(240, 113, 107, 0.34);
-  --success: #74d29c;
-  --success-soft: rgba(116, 210, 156, 0.12);
-  --info: #7db1f7;
-  --info-soft: rgba(125, 177, 247, 0.12);
+  --accent-2: #2ee6ff;
+  --accent-2-fg: #2ee6ff;
+  --accent-2-soft: rgba(46, 230, 255, 0.1);
+  --accent-2-line: rgba(46, 230, 255, 0.34);
+
+  /* Lime: a quiet "good" signal, used sparingly. */
+  --success: #b8f23d;
+  --success-fg: #b8f23d;
+  --success-soft: rgba(184, 242, 61, 0.1);
+  --success-line: rgba(184, 242, 61, 0.32);
+  --warn: #ffb84d;
+  --warn-fg: #ffb84d;
+  --warn-soft: rgba(255, 184, 77, 0.12);
+  --warn-line: rgba(255, 184, 77, 0.34);
+  --danger: #ff6b86;
+  --danger-fg: #ff7f96;
+  --danger-soft: rgba(255, 107, 134, 0.12);
+  --danger-line: rgba(255, 107, 134, 0.36);
+  --danger-ink: #1c0710;
+  --danger-hover: #ffa0b2;
+  --info: var(--accent-2);
+  --info-fg: var(--accent-2-fg);
+  --info-soft: var(--accent-2-soft);
+  --info-line: var(--accent-2-line);
+
+  --tint-1: rgba(150, 168, 215, 0.05);
+  --tint-2: rgba(150, 168, 215, 0.09);
+  --tint-3: rgba(150, 168, 215, 0.15);
+  --glow: rgba(124, 92, 255, 0.14);
+  --scroll: rgba(150, 168, 215, 0.22);
+  --scroll-hover: rgba(150, 168, 215, 0.36);
+
+  --grad-accent: linear-gradient(90deg, #7c5cff, #2ee6ff);
+  --grad-primary: linear-gradient(180deg, #7653fa, #5f3bea);
+  /* Ambient light: a violet bloom top-right, a cyan bloom top-left, and a faint lime-free floor so the page is never flat. */
+  --wash: radial-gradient(1100px 520px at 92% -180px, rgba(124, 92, 255, 0.2), transparent 70%),
+    radial-gradient(800px 420px at 4% -160px, rgba(46, 230, 255, 0.09), transparent 70%);
+  /* Knowledge grid: a 44px blueprint grid that fades out towards the bottom of the viewport. */
+  --grid-line: rgba(150, 168, 215, 0.07);
+  --grid-size: 44px;
+  --logo-bg: #0b1228;
+  --logo-line: rgba(165, 146, 255, 0.45);
+  --logo-a: #a592ff;
+  --logo-b: #2ee6ff;
+
+  --c-answered: var(--success);
+  --c-review: var(--warn);
+  --c-refused: var(--danger);
+  --c-neutral: var(--text-faint);
+  --c-up: var(--success);
+  --c-down: var(--danger);
+  --c-primary: var(--accent);
+  --c-secondary: var(--accent-2);
+
+  --hairline: linear-gradient(135deg, rgba(124, 92, 255, 0.6), rgba(46, 230, 255, 0.36));
+  --hairline-focus: linear-gradient(135deg, #7c5cff, #2ee6ff);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 22px 44px -22px rgba(1, 3, 10, 1), 0 0 60px -30px rgba(124, 92, 255, 0.55);
+
+  --shadow-pop: 0 24px 60px -16px rgba(1, 3, 10, 0.92), 0 0 0 1px var(--border-strong);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 14px 30px -20px rgba(1, 3, 10, 0.95);
+  --shadow-sm: 0 1px 2px rgba(1, 3, 10, 0.6);
 
   --radius-xs: 5px;
   --radius-sm: 7px;
@@ -42,19 +115,50 @@
   --radius-lg: 14px;
   --radius-xl: 20px;
 
-  --shadow-pop: 0 18px 48px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--border-strong);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -16px rgba(0, 0, 0, 0.8);
+  --font-ui: 'Instrument Sans', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Instrument Sans', 'Segoe UI Variable Display', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'SF Mono', Consolas, 'Liberation Mono', monospace;
 
-  --font-ui: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
-  --font-mono: 'Cascadia Code', 'JetBrains Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
-
-  --sidebar-w: 272px;
+  --page-w: 1280px;
+  --page-w-wide: 1440px;
+  --sidebar-w: 264px;
+  --rail-w: 68px;
   --panel-w: 392px;
   --topbar-h: 52px;
   --read-w: 720px;
 
+  /* Type scale (1.2 ratio) and spacing steps shared by every screen */
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs-base: 14.5px;
+  --fs-md: 16px;
+  --fs-lg: 19px;
+  --fs-xl: 24px;
+  --fs-2xl: 30px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur-fast: 120ms;
   --dur: 200ms;
+}
+
+
+/* The administrator entrance uses the secondary accent (cyan) so it is distinct from the member form. */
+.auth--admin {
+  --accent: var(--accent-2);
+  --accent-strong: var(--accent-2-fg);
+  --accent-text: var(--accent-2-fg);
+  --accent-solid: var(--accent-2);
+  --accent-solid-hover: var(--accent-2-fg);
+  --accent-ink: #04222b;
+  --accent-soft: var(--accent-2-soft);
+  --accent-line: var(--accent-2-line);
+  --glow: var(--accent-2-soft);
+  --grad-primary: none;
 }

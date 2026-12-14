@@ -11,10 +11,12 @@ import { normalizeQueryResult } from './errors.js'
  */
 export function createQueryApi(client) {
   return {
-    async ask({ question, purpose, scopes, signal }) {
+    async ask({ question, purpose, scopes, conversationId, signal }) {
       const result = await client.request('/query', {
         method: 'POST',
-        json: { question, purpose, knowledge_scope: scopes },
+        json: conversationId
+          ? { question, purpose, knowledge_scope: scopes, conversation_id: conversationId }
+          : { question, purpose, knowledge_scope: scopes },
         signal,
         timeout: 180000, // a local model can be slow, especially on the first request after it loads
       })

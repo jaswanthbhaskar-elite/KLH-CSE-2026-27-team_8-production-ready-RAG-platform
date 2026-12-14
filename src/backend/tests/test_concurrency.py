@@ -577,3 +577,111 @@ def test_slots_come_back_after_a_burst_so_the_next_query_is_served(live_server, 
     generator.release.set()
     first.join(timeout=30)
     assert httpx.post(live_server + "/query", json=BODY, cookies=cookies, headers=headers, timeout=10).status_code == 200
+
+
+# ============================ the workspace upgrade must not put database writes on the request path ============================
+#
+# A write statement in the schema script that runs on every connection, or a database write made before a response
+# is sent, makes every request queue for SQLite's single write lock. On a slow disk (Windows, antivirus, sync) that
+# turned fast 503 refusals into multi-second waits.
+
+def _count_writes(monkeypatch):
+    import sqlite3
+    real, counter = sqlite3.connect, {"writes": 0}
+
+    def connect(*args, **kwargs):
+        connection = real(*args, **kwargs)
+
+        def trace(statement):
+            if statement.lstrip().upper().startswith(("INSERT", "UPDATE", "DELETE", "REPLACE")):
+                counter["writes"] += 1
+
+        connection.set_trace_callback(trace)
+        return connection
+
+    monkeypatch.setattr(sqlite3, "connect", connect)
+    return counter
+
+
+def test_opening_a_connection_to_an_existing_database_takes_no_write_lock(monkeypatch):
+    import database
+    database.init_db()
+    counter = _count_writes(monkeypatch)
+    for _ in range(25):
+        with database.get_connection() as connection:
+            connection.execute("SELECT COUNT(*) FROM users").fetchone()
+    assert counter["writes"] == 0, "reads must not write: every write serialises all requests behind one lock"
+
+
+def test_the_collection_start_date_is_written_exactly_once(monkeypatch):
+    import database
+    counter = _count_writes(monkeypatch)
+    for _ in range(5):
+        database.init_db()
+    assert counter["writes"] == 1
+    with database.get_connection() as connection:
+        assert connection.execute("SELECT value FROM activity_meta WHERE key = 'collection_started_at'").fetchone()[0]
+
+
+def test_recording_runs_after_the_response_is_sent(live_server, monkeypatch):
+    """A slow or locked database must not delay a response, including a fast overload refusal."""
+    recorded = []
+
+    def slow_recorder(user, request, response, **kwargs):
+        time.sleep(3)
+        recorded.append(getattr(response, "status_code", 200))
+
+    monkeypatch.setattr(main, "record_query_outcome", slow_recorder)
+    cookies, headers = open_session(make_account("student"))
+    denied = {"question": QUESTION, "purpose": "academic", "knowledge_scope": ["research_documents"]}   # RBAC refusal: no model needed
+    started = time.perf_counter()
+    response = httpx.post(live_server + "/query", json=denied, cookies=cookies, headers=headers, timeout=30)
+    elapsed = time.perf_counter() - started
+    assert response.status_code == 200 and response.json()["status"] == "refused"
+    assert elapsed < 2.0, f"the response waited {elapsed:.1f}s for a 3 s recorder"
+    deadline = time.time() + 10
+    while not recorded and time.time() < deadline:
+        time.sleep(0.05)
+    assert recorded == [200], "the event must still be recorded, just after the response"
+
+
+def test_overload_refusals_do_not_wait_for_recording(live_server, pipeline, monkeypatch):
+    monkeypatch.setenv("RAG_MAX_CONCURRENT_GENERATIONS", "2")
+    monkeypatch.setenv("RAG_QUERY_RATE_LIMIT", "100")
+    recorded, lock = [], threading.Lock()
+
+    def slow_recorder(user, request, response, **kwargs):
+        time.sleep(3)
+        with lock:
+            recorded.append(getattr(response, "status_code", 200))
+
+    monkeypatch.setattr(main, "record_query_outcome", slow_recorder)
+    generator = BlockingGenerator()
+    llm_runtime.set_generator_override(generator)
+    users = [open_session(make_account("student")) for _ in range(10)]
+    results = []
+
+    def fire(cookies, headers):
+        started = time.perf_counter()
+        response = httpx.post(live_server + "/query", json=BODY, cookies=cookies, headers=headers, timeout=90)
+        with lock:
+            results.append((response.status_code, time.perf_counter() - started))
+
+    threads = [threading.Thread(target=fire, args=users[i % 10]) for i in range(14)]
+    try:
+        [t.start() for t in threads]
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            with lock:
+                busy = sum(1 for status, _ in results if status == 503)
+            if generator.active == 2 and busy == 12:
+                break
+            time.sleep(0.05)
+        with lock:
+            snapshot = list(results)
+        assert generator.active == 2, "never more than the configured number of generations"
+        assert [s for s, _ in snapshot].count(503) == 12
+        assert max(t for _, t in snapshot) < 2.5, "refusals waited for the 3 s recorder"
+    finally:
+        generator.release.set()
+        [t.join(timeout=30) for t in threads]
